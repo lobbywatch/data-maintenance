@@ -3,10 +3,10 @@ import { get } from "../config.ts";
 import {
   completeFeedbackSchema,
   createFeedbackRequestSchema,
-  feedbackFormFieldNameSchema,
-  feedbackFormPayloadSchema,
+  partialFeedbackSchema,
   type CompleteFeedback,
   type FeedbackRequest,
+  type PartialFeedback,
   type Versioned,
 } from "./schema.ts";
 import { InMemoryPersister, type FeedbackPersister } from "./persistence.ts";
@@ -42,6 +42,40 @@ export async function createFeedbackRequest(
   return feedbackRequest;
 }
 
+export async function savePartialFeedback(
+  feedbackRequest: Versioned<FeedbackRequest>,
+  body: unknown,
+): Promise<void> {
+  if (feedbackRequest.data.state === "new") {
+    throw new Error("request cannot be new or failed");
+  }
+  const feedback = parsePartialFeedback(body);
+  const updatedRequest: FeedbackRequest = {
+    ...feedbackRequest.data,
+    state: "partial",
+    updatedAt: new Date().toISOString(),
+    feedback,
+  };
+  await saveFeedback(updatedRequest, feedbackRequest.version);
+}
+
+export async function saveCompleteFeedback(
+  feedbackRequest: Versioned<FeedbackRequest>,
+  body: unknown,
+): Promise<void> {
+  if (feedbackRequest.data.state === "new") {
+    throw new Error("request cannot be new or failed");
+  }
+  const feedback = parseCompleteFeedback(body);
+  const updatedRequest: FeedbackRequest = {
+    ...feedbackRequest.data,
+    state: "complete",
+    updatedAt: new Date().toISOString(),
+    feedback,
+  };
+  await saveFeedback(updatedRequest, feedbackRequest.version);
+}
+
 export async function getFeedbackRequest(
   requestId: string,
 ): Promise<Versioned<FeedbackRequest> | undefined> {
@@ -54,43 +88,12 @@ export async function getFeedbackRequests(): Promise<
   return persister.getAll();
 }
 
-export function parsePartialFeedback(
-  body: Record<string, string>,
-): CompleteFeedback {
-  const parsedBody = feedbackFormPayloadSchema.parse(body);
-  const responses = Object.keys(parsedBody)
-    .filter((key) => key.startsWith("response_"))
-    .map((key) => {
-      const tokens = key.split("_");
-      const parsedKey = feedbackFormFieldNameSchema.parse(key);
-      if (tokens.length === 2) {
-        const interestId = tokens[1];
-        if (parsedBody[parsedKey] === "ok") {
-          return [interestId, { response: "ok" }];
-        } else if (parsedBody[parsedKey] === "wrong") {
-          const commentKey = feedbackFormFieldNameSchema.parse(
-            `comment_${tokens[1]}`,
-          );
-          return [
-            interestId,
-            {
-              response: "wrong",
-              comment: parsedBody[commentKey],
-            },
-          ];
-        }
-      }
-      throw new Error("wrong key format");
-    });
-
-  return completeFeedbackSchema.parse(Object.fromEntries(responses));
+export function parseCompleteFeedback(body: unknown): CompleteFeedback {
+  return completeFeedbackSchema.parse(body);
 }
 
-export function parseCompleteFeedback(
-  body: Record<string, string>,
-): CompleteFeedback {
-  const feedback = parsePartialFeedback(body);
-  return completeFeedbackSchema.parse(feedback);
+export function parsePartialFeedback(body: unknown): PartialFeedback {
+  return partialFeedbackSchema.parse(body);
 }
 
 export async function saveFeedback(
