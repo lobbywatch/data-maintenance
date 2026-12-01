@@ -12,12 +12,18 @@ function scrollToFirstEmptyResponse() {
 
 function toggleComment(element) {
   const commentDiv = element.parentElement.parentElement;
+  const parentDiv = commentDiv.querySelector("div:has(textarea)");
+  const textArea = commentDiv.querySelector("textarea");
+
   if (getRadioGroup(element).value === "wrong") {
-    commentDiv.querySelector("div:has(textarea)").removeAttribute("hidden");
-    commentDiv.querySelector("textarea").setAttribute("required", "");
+    parentDiv.removeAttribute("hidden");
+    textArea.setAttribute("required", "");
+    textArea.setAttribute("minlength", "1");
   } else {
-    commentDiv.querySelector("div:has(textarea)").setAttribute("hidden", "");
-    commentDiv.querySelector("textarea").removeAttribute("required");
+    parentDiv.setAttribute("hidden", "");
+    textArea.removeAttribute("required");
+    textArea.removeAttribute("minlength");
+    textArea.value = "";
   }
 }
 
