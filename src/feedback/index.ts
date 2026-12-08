@@ -7,9 +7,13 @@ import {
   type CompleteFeedback,
   type FeedbackRequest,
   type PartialFeedback,
-  type Versioned,
 } from "./schema.ts";
-import { InMemoryPersister, type FeedbackPersister } from "./persistence.ts";
+import {
+  InMemoryPersister,
+  type FeedbackPersister,
+  type Version,
+  type Versioned,
+} from "./persistence.ts";
 
 const persister: FeedbackPersister = new InMemoryPersister();
 
@@ -98,7 +102,7 @@ export function parsePartialFeedback(body: unknown): PartialFeedback {
 
 export async function saveFeedback(
   request: FeedbackRequest,
-  version: string,
+  version: Version,
 ): Promise<Versioned<FeedbackRequest>> {
   return persister.save(request, version);
 }

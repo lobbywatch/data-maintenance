@@ -1,11 +1,6 @@
 import * as z from "zod";
 import { personSchema } from "../lwdata/schema.ts";
 
-export type Versioned<T> = {
-  version: string;
-  data: T;
-};
-
 export const feedbackFormDataFieldNameSchema = z.templateLiteral([
   z.enum(["response", "comment"]),
   "_",
