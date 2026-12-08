@@ -10,9 +10,10 @@
     "test:unit": "node --experimental-test-module-mocks --test './src/**/*.test.ts'",
     "test:unit:watch": "node --experimental-test-module-mocks --watch --test './src/**/*.test.ts'",
     "fmt": "prettier -w .",
+    "fmt:check": "prettier --check .",
     "dev": "node --env-file .env --watch-path src src/main.ts",
-    "check": "tsc",
-    "check:watch": "tsc --watch"
+    "tc": "tsc",
+    "tc:watch": "tsc --watch"
   },
   "dependencies": {
     "body-parser": "2.4.0",
