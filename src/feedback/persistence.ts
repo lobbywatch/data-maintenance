@@ -14,6 +14,7 @@ export interface FeedbackPersister {
     request: FeedbackRequest,
     version: Version,
   ): Promise<Versioned<FeedbackRequest>>;
+  clear(): Promise<void>;
 }
 
 export class InMemoryPersister implements FeedbackPersister {
@@ -55,5 +56,9 @@ export class InMemoryPersister implements FeedbackPersister {
 
   async getAll() {
     return this.FEEDBACK_REQUESTS.values().toArray();
+  }
+
+  async clear(): Promise<void> {
+    this.FEEDBACK_REQUESTS.clear();
   }
 }

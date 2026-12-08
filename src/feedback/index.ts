@@ -14,13 +14,37 @@ import {
   type Version,
   type Versioned,
 } from "./persistence.ts";
+import { Readable } from "node:stream";
+import { getPerson } from "../lwdata/index.ts";
+import { withMailer } from "./mail.ts";
+import type { Person } from "../lwdata/schema.ts";
+import { createLogger } from "../log.ts";
 
 const persister: FeedbackPersister = new InMemoryPersister();
 
-export async function getFeedbackRequestText(secretLink: URL): Promise<string> {
-  // TODO
-  return `Guten Tag,\n\nWir möchten Sie bitten, zu folgenden Interessenbindungen Stellung zu nehmen: ${secretLink}.\n\nFreundliche Grüsse`;
-}
+const log = createLogger("feedback");
+const TEMPLATES: Record<
+  Person["type"],
+  Record<Person["contactLanguage"], { subject: string; body: string }>
+> = {
+  mp: {
+    de: {
+      subject: "Bitte ausfüllen",
+      body: "Guten Tag,\n\nWir möchten Sie bitten, zu folgenden Interessenbindungen Stellung zu nehmen:\n\n#LINK#\n\nFreundliche Grüsse",
+    },
+    fr: { subject: "Bonjour", body: "Bonjour\n\n#LINK#" },
+  },
+  lobbyist: {
+    de: {
+      subject: "",
+      body: "",
+    },
+    fr: {
+      subject: "",
+      body: "",
+    },
+  },
+};
 
 export function createSecretLink(request: FeedbackRequest): URL {
   return new URL(`/de/feedback/${request.requestId}/form`, get("base_url"));
@@ -30,27 +54,91 @@ export function createViewLink(request: FeedbackRequest): URL {
   return new URL(`/de/feedback/${request.requestId}/view`, get("base_url"));
 }
 
-export async function createFeedbackRequest(
+export async function createFeedbackRequests(
   body: unknown,
-): Promise<FeedbackRequest> {
-  const req = createFeedbackRequestSchema.parse(body);
-  const randomString = randomBytes(32).toString("hex");
-  const feedbackRequest: FeedbackRequest = {
-    state: "new",
-    requestId: randomString,
-    personId: req.personId,
-    personType: "mp", // TODO
-    createdAt: new Date().toISOString(),
-  };
-  await persister.save(feedbackRequest, "TODO");
-  return feedbackRequest;
+): Promise<Array<Versioned<FeedbackRequest>>> {
+  const parsedFormBody = createFeedbackRequestSchema.parse(body);
+  const requests = Readable.from(parsedFormBody.persons)
+    .map(
+      async (person) => {
+        const data: FeedbackRequest = {
+          state: "new",
+          requestId: randomBytes(32).toString("hex"),
+          personId: person.id,
+          personType: person.type,
+          createdAt: new Date().toISOString(),
+        };
+        return persister.save(data, "*");
+      },
+      { concurrency: 1 },
+    )
+    .toArray();
+  return requests;
+}
+
+export async function sendFeedbackRequests(
+  mail: { recipient: string; sender: string; replyTo?: string },
+  feedbackRequests: Array<Versioned<FeedbackRequest>>,
+): Promise<void> {
+  if (
+    feedbackRequests.length === 0 ||
+    feedbackRequests.some((request) => request.data.state !== "new")
+  ) {
+    log.warn("aborted sending feedback requests", {
+      feedbackRequests: feedbackRequests.map((request) => ({
+        requestId: request.data.requestId,
+        version: request.version,
+        state: request.data.state,
+      })),
+    });
+    return;
+  }
+
+  await withMailer(async (sendMail) => {
+    for (const feedbackRequest of feedbackRequests) {
+      const secretLink = createSecretLink(feedbackRequest.data);
+      const person = await getPerson(feedbackRequest.data.personId, "mp");
+      const template = TEMPLATES[person.type][person.contactLanguage];
+      const text = template.body.replace("#LINK#", secretLink.href);
+      const result = await sendMail({
+        to: mail.recipient,
+        from: mail.sender,
+        subject: template.subject,
+        text,
+        replyTo: mail.replyTo,
+      });
+
+      const ts = new Date().toISOString();
+      if (result.ok) {
+        const updatedFeedbackRequest: FeedbackRequest = {
+          ...feedbackRequest.data,
+          state: "sent",
+          sentAt: ts,
+          updatedAt: ts,
+        };
+        await persister.save(updatedFeedbackRequest, feedbackRequest.version);
+      } else {
+        const updatedFeedbackRequest: FeedbackRequest = {
+          ...feedbackRequest.data,
+          state: "failed",
+          updatedAt: ts,
+          failedAt: ts,
+          message: result.response,
+        };
+        await persister.save(updatedFeedbackRequest, feedbackRequest.version);
+      }
+    }
+  });
 }
 
 export async function savePartialFeedback(
   feedbackRequest: Versioned<FeedbackRequest>,
   body: unknown,
 ): Promise<void> {
-  if (feedbackRequest.data.state === "new") {
+  if (
+    feedbackRequest.data.state === "new" ||
+    feedbackRequest.data.state === "failed"
+  ) {
     throw new Error("request cannot be new or failed");
   }
   const feedback = parsePartialFeedback(body);
@@ -67,7 +155,10 @@ export async function saveCompleteFeedback(
   feedbackRequest: Versioned<FeedbackRequest>,
   body: unknown,
 ): Promise<void> {
-  if (feedbackRequest.data.state === "new") {
+  if (
+    feedbackRequest.data.state === "new" ||
+    feedbackRequest.data.state === "failed"
+  ) {
     throw new Error("request cannot be new or failed");
   }
   const feedback = parseCompleteFeedback(body);
@@ -105,4 +196,8 @@ export async function saveFeedback(
   version: Version,
 ): Promise<Versioned<FeedbackRequest>> {
   return persister.save(request, version);
+}
+
+export async function clearFeedbackRequests(): Promise<void> {
+  persister.clear();
 }
