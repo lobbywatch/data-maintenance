@@ -4,6 +4,9 @@ import {
   parsePartialFeedback,
   parseCompleteFeedback,
   clearFeedbackRequests,
+  savePartialFeedback,
+  getFeedbackRequest,
+  saveCompleteFeedback,
 } from "./index.ts";
 import * as assert from "node:assert/strict";
 import { ZodError } from "zod";
@@ -241,5 +244,72 @@ describe("sendFeedbackRequests", async () => {
         version: "TODO",
       },
     ] satisfies Array<Versioned<Partial<FeedbackRequest>>>);
+  });
+});
+
+describe("savePartialFeedback", async () => {
+  await it("must update existing request with new responses", async () => {
+    const body = {
+      response_14870: "ok",
+      comment_14870: "",
+      response_14155: "ok",
+      comment_14155: "",
+      comment_15628: "",
+    };
+    const request: FeedbackRequest = {
+      state: "sent",
+      personId: 123,
+      requestId: "asd",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      personType: "mp",
+      sentAt: new Date().toISOString(),
+    };
+
+    await savePartialFeedback({ data: request, version: "TODO" }, body);
+
+    const updatedRequest = await getFeedbackRequest("asd");
+    assert.partialDeepStrictEqual(updatedRequest, {
+      data: {
+        state: "partial",
+        feedback: { 14870: { response: "ok" }, 14155: { response: "ok" } },
+      },
+    });
+  });
+});
+
+describe("saveCompleteFeedback", async () => {
+  await it("must update existing request with new responses", async () => {
+    const body = {
+      response_14870: "ok",
+      comment_14870: "",
+      response_14155: "ok",
+      comment_14155: "",
+      response_15628: "wrong",
+      comment_15628: "some stuff",
+    };
+    const request: FeedbackRequest = {
+      state: "sent",
+      personId: 123,
+      requestId: "asd",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      personType: "mp",
+      sentAt: new Date().toISOString(),
+    };
+
+    await saveCompleteFeedback({ data: request, version: "TODO" }, body);
+
+    const updatedRequest = await getFeedbackRequest("asd");
+    assert.partialDeepStrictEqual(updatedRequest, {
+      data: {
+        state: "complete",
+        feedback: {
+          14870: { response: "ok" },
+          14155: { response: "ok" },
+          15628: { response: "wrong", comment: "some stuff" },
+        },
+      },
+    });
   });
 });

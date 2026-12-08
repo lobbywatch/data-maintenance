@@ -13,10 +13,9 @@ export const feedbackFormDataSchema = z.record(
   z.union([responseSchema, z.string()]),
 );
 
-function preprocessFormData(
-  body: unknown,
+export function preprocessFormData(
+  parsedBody: z.infer<typeof feedbackFormDataSchema>,
 ): Record<string, Record<string, unknown>> {
-  const parsedBody = feedbackFormDataSchema.parse(body);
   const responses = Object.keys(parsedBody)
     .filter((key) => key.startsWith("response_"))
     .map((key) => {
@@ -45,37 +44,32 @@ function preprocessFormData(
   return Object.fromEntries(responses);
 }
 
-export const completeFeedbackSchema = z.preprocess(
-  preprocessFormData,
-  z.record(
-    z.string(),
-    z.xor([
-      z.strictObject({
-        response: z.literal(responseSchema.enum.ok),
-      }),
-      z.strictObject({
-        response: z.literal(responseSchema.enum.wrong),
-        comment: z.string().min(1).max(500),
-      }),
-    ]),
-  ),
+export const completeFeedbackSchema = z.record(
+  z.string(),
+  z.xor([
+    z.strictObject({
+      response: z.literal(responseSchema.enum.ok),
+    }),
+    z.strictObject({
+      response: z.literal(responseSchema.enum.wrong),
+      comment: z.string().min(1).max(500),
+    }),
+  ]),
 );
+
 export type CompleteFeedback = z.infer<typeof completeFeedbackSchema>;
 
-export const partialFeedbackSchema = z.preprocess(
-  preprocessFormData,
-  z.record(
-    z.string(),
-    z.xor([
-      z.strictObject({
-        response: z.literal(responseSchema.enum.ok),
-      }),
-      z.strictObject({
-        response: z.literal(responseSchema.enum.wrong),
-        comment: z.string().max(500).optional(),
-      }),
-    ]),
-  ),
+export const partialFeedbackSchema = z.record(
+  z.string(),
+  z.xor([
+    z.strictObject({
+      response: z.literal(responseSchema.enum.ok),
+    }),
+    z.strictObject({
+      response: z.literal(responseSchema.enum.wrong),
+      comment: z.string().max(500).optional(),
+    }),
+  ]),
 );
 export type PartialFeedback = z.infer<typeof partialFeedbackSchema>;
 
