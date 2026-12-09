@@ -18,6 +18,7 @@ import {
   savePartialFeedback,
   sendFeedbackRequests,
 } from "./feedback/index.ts";
+import { ViewFeedback } from "./feedback/views.ts";
 
 const app: Express = express();
 
@@ -210,11 +211,10 @@ app.get("/:lng/feedback/:requestId/view", async function (req, res) {
     feedbackRequest.data.personType,
   );
   const interests = await getInterests(feedbackRequest.data.personId);
-  res.render("feedback-view", {
-    request: feedbackRequest,
-    interests,
-    person,
-  });
+  res.type("html");
+  res.send(
+    await ViewFeedback(req.language, feedbackRequest, interests, person),
+  );
 });
 
 app.post("/:lng/feedback/:requestId/save", async function (req, res) {
