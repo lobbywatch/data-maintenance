@@ -24,7 +24,6 @@ export class InMemoryPersister implements FeedbackPersister {
     request: FeedbackRequest,
     version: Version,
   ): Promise<Versioned<FeedbackRequest>> {
-    feedbackRequestSchema.parse(request);
     if (
       request.state === "new" &&
       this.FEEDBACK_REQUESTS.has(request.requestId)

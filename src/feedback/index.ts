@@ -3,7 +3,9 @@ import { get } from "../config.ts";
 import {
   completeFeedbackSchema,
   createFeedbackRequestSchema,
+  feedbackFormDataSchema,
   partialFeedbackSchema,
+  preprocessFormData,
   type CompleteFeedback,
   type FeedbackRequest,
   type PartialFeedback,
@@ -184,11 +186,13 @@ export async function getFeedbackRequests(): Promise<
 }
 
 export function parseCompleteFeedback(body: unknown): CompleteFeedback {
-  return completeFeedbackSchema.parse(body);
+  const parsedBody = feedbackFormDataSchema.parse(body);
+  return completeFeedbackSchema.parse(preprocessFormData(parsedBody));
 }
 
 export function parsePartialFeedback(body: unknown): PartialFeedback {
-  return partialFeedbackSchema.parse(body);
+  const parsedBody = feedbackFormDataSchema.parse(body);
+  return partialFeedbackSchema.parse(preprocessFormData(parsedBody));
 }
 
 export async function saveFeedback(
