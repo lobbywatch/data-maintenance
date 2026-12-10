@@ -8,14 +8,11 @@ import {
   type Person,
 } from "./schema.ts";
 
-// payingMember is shown in separate table
-const INTEREST_TABLE_SORT_ORDER: Record<
-  Exclude<Compsensation["type"], "payingMember">,
-  number
-> = {
+const INTEREST_TABLE_SORT_ORDER: Record<Compsensation["type"], number> = {
   paid: 0,
   paidUnknown: -1,
   volunteer: 1,
+  payingMember: 2, // payingMember is shown in separate table
 };
 
 let pool: Pool;
@@ -84,7 +81,7 @@ export async function getPerson(
     })),
   );
 
-  if (persons.length === 1) {
+  if (persons.length === 1 && persons[0]) {
     return persons[0];
   }
   throw new Error(`found multiple persons for ${id}, ${type}`);

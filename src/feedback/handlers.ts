@@ -1,0 +1,225 @@
+import { HTTPException } from "hono/http-exception";
+import { Readable } from "node:stream";
+import { get } from "../config.ts";
+import {
+  createFeedbackRequests,
+  sendFeedbackRequests,
+  getFeedbackRequest,
+  savePartialFeedback,
+  saveCompleteFeedback,
+  getFeedbackRequests,
+  createViewLink,
+} from "./index.ts";
+import { CreateFeedbackRequests } from "./templates/createFeedbackRequests.tsx";
+import { FeedbackAlreadyCompleted } from "./templates/feedbackAlreadyCompleted.ts";
+import { FeedbackCompleted } from "./templates/feedbackCompleted.ts";
+import { FeedbackForm } from "./templates/feedbackForm.tsx";
+import { FeedbackRequestList } from "./templates/feedbackRequestList.tsx";
+import { FeedbackView } from "./templates/feedbackView.tsx";
+import { getPersons, getInterests, getPerson } from "../lwdata/index.ts";
+import { Layout } from "../templates/layout.tsx";
+import { LoggedInLayout } from "../templates/loggedInLayout.tsx";
+import { Hono, type HonoRequest } from "hono";
+import { defineHandler } from "hono/handler";
+import z from "zod";
+import { getLanguage } from "../i18n.ts";
+import {
+  isCompleted,
+  isFailed,
+  isNew,
+  isPartial,
+  isSent,
+  type PartialFeedbackRequest,
+  type SentFeedbackRequest,
+} from "./schema.ts";
+import type { Versioned } from "./persistence.ts";
+
+const app = new Hono();
+export const feedbackHandlers = app;
+
+export async function formDataToRecord(
+  request: HonoRequest,
+): Promise<Record<string, unknown>> {
+  return Object.fromEntries((await request.formData()).entries());
+}
+
+app.get(
+  "/request",
+  defineHandler(async function (c) {
+    const mps = await getPersons();
+    return c.render(
+      LoggedInLayout({
+        language: getLanguage(c),
+        children: CreateFeedbackRequests({
+          mps,
+          action: `/${c.get("language")}/feedback/createRequests`,
+        }),
+      }),
+    );
+  }),
+);
+
+app.post(
+  "/createRequests",
+  defineHandler(async function (c) {
+    try {
+      const feedbackRequests = await createFeedbackRequests(
+        await formDataToRecord(c.req),
+      );
+      await sendFeedbackRequests(
+        {
+          recipient: "TODO@mosler.ch",
+          sender: get("smtp_user"),
+          replyTo: "autorisierung@lobbywatch.ch",
+        },
+        feedbackRequests,
+      );
+      return c.redirect(`/${c.get("language")}/feedback`);
+    } catch (error) {
+      console.error(error);
+      throw new HTTPException(500, { cause: error });
+    }
+  }),
+);
+
+app.get(
+  "/:requestId/form",
+  defineHandler({ param: z.object({ requestId: z.string() }) })(async function (
+    c,
+    { param },
+  ) {
+    const feedbackRequest = await getFeedbackRequest(param.requestId);
+    if (!feedbackRequest) {
+      return c.notFound();
+    }
+
+    // happy to make this less contrived but early-returning does not narrow the type in this case, because of the container?
+    if (isCompleted(feedbackRequest)) {
+      return c.render(
+        Layout({
+          lang: getLanguage(c),
+          contentChildren: FeedbackAlreadyCompleted(),
+        }),
+      );
+    } else if (isNew(feedbackRequest) || isFailed(feedbackRequest)) {
+      return c.status(403);
+    } else if (isSent(feedbackRequest) || isPartial(feedbackRequest)) {
+      const interests = await getInterests(feedbackRequest.data.personId);
+      return c.render(
+        Layout({
+          lang: getLanguage(c),
+          contentChildren: FeedbackForm({
+            request: feedbackRequest,
+            interests,
+            saveAction: `/${getLanguage(c)}/feedback/${param.requestId}/save`,
+            completeAction: `/${getLanguage(c)}/feedback/${param.requestId}/complete`,
+          }),
+        }),
+      );
+    }
+    throw new Error("programmer error");
+  }),
+);
+
+app.get(
+  "/:requestId/view",
+  defineHandler({ param: z.object({ requestId: z.string() }) })(async function (
+    c,
+    { param },
+  ) {
+    const feedbackRequest = await getFeedbackRequest(param.requestId);
+    if (!feedbackRequest) {
+      return c.notFound();
+    }
+    const person = await getPerson(
+      feedbackRequest.data.personId,
+      feedbackRequest.data.personType,
+    );
+    const interests = await getInterests(feedbackRequest.data.personId);
+    return c.render(
+      LoggedInLayout({
+        language: getLanguage(c),
+        children: FeedbackView({
+          request: feedbackRequest,
+          interests,
+          person,
+        }),
+      }),
+    );
+  }),
+);
+
+app.post(
+  "/:requestId/save",
+  defineHandler({ param: z.object({ requestId: z.string() }) })(async function (
+    c,
+    { param },
+  ) {
+    try {
+      const feedbackRequest = await getFeedbackRequest(param.requestId);
+      if (!feedbackRequest) {
+        return c.notFound();
+      }
+      await savePartialFeedback(feedbackRequest, await formDataToRecord(c.req));
+      return c.redirect(
+        `/${getLanguage(c)}/feedback/${c.req.param().requestId}/form`,
+      );
+    } catch (error) {
+      console.error(error);
+      return c.status(500);
+    }
+  }),
+);
+
+app.post(
+  "/:requestId/complete",
+  defineHandler({ param: z.object({ requestId: z.string() }) })(async function (
+    c,
+    { param },
+  ) {
+    try {
+      const feedbackRequest = await getFeedbackRequest(param.requestId);
+      if (!feedbackRequest) {
+        return c.notFound();
+      }
+      await saveCompleteFeedback(
+        feedbackRequest,
+        await formDataToRecord(c.req),
+      );
+      return c.render(
+        Layout({
+          lang: getLanguage(c),
+          contentChildren: FeedbackCompleted(),
+        }),
+      );
+    } catch (error) {
+      console.error(error);
+      return c.status(500);
+    }
+  }),
+);
+
+app.get(
+  "/",
+  defineHandler(async function (c) {
+    const feedbackRequests = await Readable.from(await getFeedbackRequests())
+      .map(
+        async ({ data: request }) => {
+          const person = await getPerson(request.personId, request.personType);
+          return { request, viewLink: createViewLink(request), person };
+        },
+        { concurrency: 2 },
+      )
+      .toArray();
+
+    return c.render(
+      LoggedInLayout({
+        language: getLanguage(c),
+        children: FeedbackRequestList({
+          createRequestLink: `/${c.get("language")}/feedback/request`,
+          feedbackRequests,
+        }),
+      }),
+    );
+  }),
+);

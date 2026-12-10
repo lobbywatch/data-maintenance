@@ -1,0 +1,200 @@
+import { getContext } from "hono/context-storage";
+import { MessageFormat } from "messageformat";
+import z from "zod";
+import { createLogger } from "./log.ts";
+import type { Context } from "hono";
+
+const log = createLogger("i18n");
+
+// TODO move messages into JSON files and add some completeness checks
+
+const messageKeys = [
+  "table_newFeedbackButton",
+  "tableHeader_lastName",
+  "tableHeader_firstName",
+  "navTitle_feedback",
+  "navTitle_logout",
+  "feedbackForm_header_text",
+  "feedbackForm_tableHeader_kind",
+  "feedbackForm_tableHeader_function",
+  "feedbackForm_tableHeader_organisationName",
+  "feedbackForm_tableHeader_organisationLegalForm",
+  "feedbackForm_response_legend",
+  "feedbackForm_responseLabel_ok",
+  "feedbackForm_responseLabel_wrong",
+  "feedbackForm_responseLabel_comment",
+  "feedbackForm_completeButton_label",
+  "feedbackForm_saveButton_label",
+  "feedbackRequests_headline",
+  "requests_tableHeader_state",
+  "feedbackView_header_text",
+  "feedbackView_tableHeader_kind",
+  "feedbackView_tableHeader_function",
+  "feedbackView_tableHeader_organisationName",
+  "feedbackView_tableHeader_organisationLegalForm",
+  "feedbackView_tableHeader_compensation",
+  "feedbackView_tableHeader_compensationDescription",
+  "feedbackView_tableHeader_form",
+  "feedbackView_tableHeader_response",
+  "feedbackView_tableHeader_comment",
+  "feedbackRequests_viewLink_text",
+  "feedbackRequests_createRequestLink_text",
+  "feedbackRequests_noRequests_text",
+  "feedback_already_completed_text",
+  "feedback_complete_header",
+  "feedback_complete_text",
+  "interests_compensation_payingMember",
+  "interests_compensation_volunteer",
+  "interests_compensation_paidUnknown",
+  "interests_compensation_paid",
+  "interests_compensation_tooltip",
+  "interests_compensation_tooltip2",
+] as const;
+
+const messageKeySchema = z.enum(messageKeys);
+
+type MessageKey = z.infer<typeof messageKeySchema>;
+export const supportedLocales = ["de", "fr"] as const;
+const supportedLocalesSchema = z.enum(supportedLocales);
+export type SupportedLocale = z.infer<typeof supportedLocalesSchema>;
+export const fallbackLocale: SupportedLocale = "de";
+
+const messagesDe: Array<[MessageKey, string]> = [
+  ["table_newFeedbackButton", "Rückmeldung anfragen"],
+  ["tableHeader_lastName", "Nachname"],
+  ["tableHeader_firstName", "Vorname"],
+  ["navTitle_feedback", "Rückmeldungen"],
+  ["navTitle_logout", "Ausloggen"],
+  ["feedbackForm_header_text", "Ihre Interessenbindungen"],
+  ["feedbackForm_tableHeader_kind", "Art"],
+  ["feedbackForm_tableHeader_function", "Funktion"],
+  ["feedbackForm_tableHeader_organisationName", "Organisation"],
+  ["feedbackForm_tableHeader_organisationLegalForm", "Rechtsform"],
+  ["feedbackForm_response_legend", "Ihre Rückmeldung"],
+  ["feedbackForm_responseLabel_ok", "Stimmt"],
+  ["feedbackForm_responseLabel_wrong", "Falsch"],
+  ["feedbackForm_responseLabel_comment", "Kommentar"],
+  ["feedbackForm_completeButton_label", "Abschliessen"],
+  ["feedbackForm_saveButton_label", "Speichern"],
+  ["feedbackRequests_headline", "Offene Rückmeldungsanfragen"],
+  ["requests_tableHeader_state", "Status"],
+  ["feedbackView_header_text", "Rückmeldungen von {$firstName} {$lastName}"],
+  ["feedbackView_tableHeader_kind", "Art"],
+  ["feedbackView_tableHeader_function", "Funktion"],
+  ["feedbackView_tableHeader_organisationName", "Organisation"],
+  ["feedbackView_tableHeader_organisationLegalForm", "Rechtsform"],
+  ["feedbackView_tableHeader_compensation", "Vergütung"],
+  ["feedbackView_tableHeader_compensationDescription", "Beschreibung"],
+  ["feedbackView_tableHeader_form", "Rückmeldung"],
+  ["feedbackView_tableHeader_response", "Antwort"],
+  ["feedbackView_tableHeader_comment", "Kommentar"],
+  ["feedbackRequests_viewLink_text", "Anschauen"],
+  ["feedbackRequests_createRequestLink_text", "Rückmeldung anfragen"],
+  ["feedbackRequests_noRequests_text", "Keine Anfragen vorhanden"],
+  [
+    "feedback_already_completed_text",
+    "Diese Rückmeldungen können nicht mehr bearbeitet werden.",
+  ],
+  ["feedback_complete_header", "Danke"],
+  [
+    "feedback_complete_text",
+    "Wir haben Ihre Rückmeldungen erhalten. Sie können diesen Tab nun schliessen.",
+  ],
+  ["interests_compensation_payingMember", "Zahlendes Mitglied"],
+  ["interests_compensation_volunteer", "Ehrenamtlich"],
+  ["interests_compensation_paidUnknown", "Bezahlt, Betrag unbekannt"],
+  [
+    "interests_compensation_paid",
+    "Bezahlt, Betrag: {$amount :currency currency=CHF}",
+  ],
+  [
+    "interests_compensation_tooltip",
+    "Hier fehlen uns genauere Angaben, teile Sie diese doch mit uns",
+  ],
+];
+
+const messagesFr: Array<[MessageKey, string]> = [
+  ["table_newFeedbackButton", "demander commentaires"],
+  ["tableHeader_lastName", "nom"],
+  ["tableHeader_firstName", "prènom"],
+  ["navTitle_feedback", "commentaires"],
+  ["navTitle_logout", "se déconnecter"],
+  ["feedbackForm_header_text", ""],
+  ["feedbackForm_tableHeader_kind", ""],
+  ["feedbackForm_tableHeader_function", ""],
+  ["feedbackForm_tableHeader_organisationName", ""],
+  ["feedbackForm_tableHeader_organisationLegalForm", ""],
+  ["feedbackForm_response_legend", ""],
+  ["feedbackForm_responseLabel_ok", ""],
+  ["feedbackForm_responseLabel_wrong", ""],
+  ["feedbackForm_responseLabel_comment", ""],
+  ["feedbackForm_completeButton_label", ""],
+  ["feedbackForm_saveButton_label", ""],
+  ["feedbackRequests_headline", ""],
+  ["requests_tableHeader_state", ""],
+  ["feedbackView_header_text", ""],
+  ["feedbackView_tableHeader_kind", ""],
+  ["feedbackView_tableHeader_function", ""],
+  ["feedbackView_tableHeader_organisationName", ""],
+  ["feedbackView_tableHeader_organisationLegalForm", ""],
+  ["feedbackView_tableHeader_compensation", ""],
+  ["feedbackView_tableHeader_compensationDescription", ""],
+  ["feedbackView_tableHeader_form", ""],
+  ["feedbackView_tableHeader_response", ""],
+  ["feedbackView_tableHeader_comment", ""],
+  ["feedbackRequests_viewLink_text", ""],
+  ["feedbackRequests_createRequestLink_text", ""],
+  ["feedbackRequests_noRequests_text", ""],
+  ["feedback_already_completed_text", ""],
+  ["feedback_complete_header", ""],
+  ["feedback_complete_text", ""],
+  ["interests_compensation_payingMember", ""],
+  ["interests_compensation_volunteer", ""],
+  ["interests_compensation_paidUnknown", ""],
+  ["interests_compensation_paid", ""],
+  ["interests_compensation_tooltip", ""],
+];
+
+const translations = new Map<SupportedLocale, Map<MessageKey, string>>([
+  ["de", new Map(messagesDe)],
+  ["fr", new Map(messagesFr)],
+]);
+
+function prepareMessageFormats() {
+  const mfs = new Map<SupportedLocale, Map<MessageKey, MessageFormat>>();
+  for (const [lang, messages] of translations) {
+    for (const [key, message] of messages) {
+      if (!message) {
+        log.warn("empty translation key", { key, lang });
+        continue;
+      }
+      // TODO use getOrInsertComputed when node 26
+      if (!mfs.has(lang)) {
+        mfs.set(lang, new Map<MessageKey, MessageFormat>());
+      }
+      // @ts-expect-error ts still thinks the key might not exist
+      mfs.get(lang).set(key, new MessageFormat([lang], message));
+    }
+  }
+  return mfs;
+}
+
+const messageFormats = prepareMessageFormats();
+
+export function t(
+  key: MessageKey,
+  params?: Parameters<MessageFormat["format"]>[0],
+): string {
+  const language = getLanguage(getContext());
+  const messageFormat =
+    messageFormats.get(language)?.get(key) ??
+    messageFormats.get(fallbackLocale)?.get(key);
+  if (!messageFormat) {
+    throw new Error(`unknown message key: ${key}`);
+  }
+  return messageFormat.format(params);
+}
+
+export function getLanguage(c: Context): SupportedLocale {
+  return supportedLocalesSchema.parse(c.get("language"));
+}

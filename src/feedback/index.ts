@@ -8,6 +8,7 @@ import {
   preprocessFormData,
   type CompleteFeedback,
   type FeedbackRequest,
+  type FeedbackResponse,
   type PartialFeedback,
 } from "./schema.ts";
 import {
@@ -19,7 +20,7 @@ import {
 import { Readable } from "node:stream";
 import { getPerson } from "../lwdata/index.ts";
 import { withMailer } from "./mail.ts";
-import type { Person } from "../lwdata/schema.ts";
+import type { Interest, Person } from "../lwdata/schema.ts";
 import { createLogger } from "../log.ts";
 
 const persister: FeedbackPersister = new InMemoryPersister();
@@ -65,7 +66,7 @@ export async function createFeedbackRequests(
       async (person) => {
         const data: FeedbackRequest = {
           state: "new",
-          requestId: randomBytes(32).toString("hex"),
+          requestId: generateRequestId(),
           personId: person.id,
           personType: person.type,
           createdAt: new Date().toISOString(),
@@ -76,6 +77,10 @@ export async function createFeedbackRequests(
     )
     .toArray();
   return requests;
+}
+
+export function generateRequestId(): string {
+  return randomBytes(32).toString("hex");
 }
 
 export async function sendFeedbackRequests(
@@ -166,7 +171,7 @@ export async function saveCompleteFeedback(
   const feedback = parseCompleteFeedback(body);
   const updatedRequest: FeedbackRequest = {
     ...feedbackRequest.data,
-    state: "complete",
+    state: "completed",
     updatedAt: new Date().toISOString(),
     feedback,
   };
@@ -204,4 +209,18 @@ export async function saveFeedback(
 
 export async function clearFeedbackRequests(): Promise<void> {
   persister.clear();
+}
+
+export function getSavedResponse(
+  request: Versioned<FeedbackRequest>,
+  interest: Interest,
+): { response: FeedbackResponse | undefined; comment?: string | undefined } {
+  if (
+    request.data.state === "sent" ||
+    request.data.state === "failed" ||
+    request.data.state === "new"
+  ) {
+    return { response: undefined };
+  }
+  return request.data.feedback?.[interest.id] ?? { response: undefined };
 }
