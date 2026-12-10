@@ -6,6 +6,8 @@ const configSchema = z.strictObject({
   db_host: z.string(),
   oidc_server: z.url(),
   oidc_client_id: z.string(),
+  oidc_client_secret: z.string(),
+  oidc_auth_secret: z.string(),
   base_url: z.url(),
   smtp_user: z.string(),
   smtp_pass: z.string(),

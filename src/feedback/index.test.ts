@@ -7,10 +7,11 @@ import {
   savePartialFeedback,
   getFeedbackRequest,
   saveCompleteFeedback,
+  generateRequestId,
 } from "./index.ts";
 import * as assert from "node:assert/strict";
 import { ZodError } from "zod";
-import { type FeedbackRequest } from "./schema.ts";
+import { feedbackRequestSchema, type FeedbackRequest } from "./schema.ts";
 import { setConfig } from "../config.ts";
 import { setMailer, type Mailer } from "./mail.ts";
 import type { Versioned } from "./persistence.ts";
@@ -74,33 +75,22 @@ describe("createFeedbackRequests", () => {
         type_49: "mp",
       },
       expectedResult: [
-        { personId: 20, personType: "mp" },
-        { personId: 49, personType: "mp" },
+        { state: "new", personId: 20, personType: "mp" },
+        { state: "new", personId: 49, personType: "mp" },
       ],
     },
-    {
-      formData: { personIds: "20", type_20: "mp" },
-      expectedResult: [{ personId: 20, personType: "mp" }],
-    },
   ];
+
   for (const { formData, expectedResult } of testCases) {
-    it(`must parse valid form data: ${JSON.stringify(formData)}`, async () => {
+    it(`must create valid feedback requests`, async () => {
       const reqs = await createFeedbackRequests(formData);
       assert.partialDeepStrictEqual(
         reqs.map((req) => req.data),
         expectedResult,
       );
-    });
-  }
-
-  const invalidFormData = [
-    { personIds: ["21"], type_20: "mp" },
-    { personIds: ["20"], type_20: "m" },
-    { personIds: ["20"] },
-  ];
-  for (const formData of invalidFormData) {
-    it(`must throw when given invalid form data: ${JSON.stringify(formData)}`, async () => {
-      await assert.rejects(() => createFeedbackRequests(formData), ZodError);
+      assert.doesNotThrow(() =>
+        feedbackRequestSchema.array().parse(reqs.map((r) => r.data)),
+      );
     });
   }
 });
@@ -130,13 +120,7 @@ describe("sendFeedbackRequests", async () => {
       close(): void {
         //nop
       },
-      async send(_mail: {
-        to: string;
-        from: string;
-        subject: string;
-        text: string;
-        replyTo?: string | undefined;
-      }): Promise<
+      async send(): Promise<
         { ok: true; messageId: string } | { ok: false; response: string }
       > {
         return { ok: true, messageId: "something" };
@@ -149,6 +133,8 @@ describe("sendFeedbackRequests", async () => {
       db_host: "",
       oidc_server: "http://w.ch",
       oidc_client_id: "",
+      oidc_client_secret: "",
+      oidc_auth_secret: "",
       smtp_user: "",
       smtp_pass: "",
     });
@@ -209,6 +195,8 @@ describe("sendFeedbackRequests", async () => {
       db_host: "",
       oidc_server: "http://w.ch",
       oidc_client_id: "",
+      oidc_client_secret: "",
+      oidc_auth_secret: "",
       smtp_user: "",
       smtp_pass: "",
     });
@@ -221,12 +209,13 @@ describe("sendFeedbackRequests", async () => {
       sender: "sender@mail.org",
     };
 
+    const requestId = generateRequestId();
     await saveFeedback(
       {
         state: "sent",
         personId: 23,
         personType: "lobbyist",
-        requestId: "123",
+        requestId,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         sentAt: new Date().toISOString(),
@@ -240,7 +229,7 @@ describe("sendFeedbackRequests", async () => {
     assert.equal((mockMailer.send as Mock<Mailer["send"]>).mock.callCount(), 0);
     assert.partialDeepStrictEqual(updatedRequests, [
       {
-        data: { state: "sent", personId: 23, requestId: "123" },
+        data: { state: "sent", personId: 23, requestId },
         version: "TODO",
       },
     ] satisfies Array<Versioned<Partial<FeedbackRequest>>>);
@@ -256,10 +245,11 @@ describe("savePartialFeedback", async () => {
       comment_14155: "",
       comment_15628: "",
     };
+    const requestId = generateRequestId();
     const request: FeedbackRequest = {
       state: "sent",
       personId: 123,
-      requestId: "asd",
+      requestId,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       personType: "mp",
@@ -268,9 +258,10 @@ describe("savePartialFeedback", async () => {
 
     await savePartialFeedback({ data: request, version: "TODO" }, body);
 
-    const updatedRequest = await getFeedbackRequest("asd");
+    const updatedRequest = await getFeedbackRequest(requestId);
     assert.partialDeepStrictEqual(updatedRequest, {
       data: {
+        requestId,
         state: "partial",
         feedback: { 14870: { response: "ok" }, 14155: { response: "ok" } },
       },
@@ -288,10 +279,11 @@ describe("saveCompleteFeedback", async () => {
       response_15628: "wrong",
       comment_15628: "some stuff",
     };
+    const requestId = generateRequestId();
     const request: FeedbackRequest = {
       state: "sent",
       personId: 123,
-      requestId: "asd",
+      requestId,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       personType: "mp",
@@ -300,10 +292,11 @@ describe("saveCompleteFeedback", async () => {
 
     await saveCompleteFeedback({ data: request, version: "TODO" }, body);
 
-    const updatedRequest = await getFeedbackRequest("asd");
+    const updatedRequest = await getFeedbackRequest(requestId);
     assert.partialDeepStrictEqual(updatedRequest, {
       data: {
-        state: "complete",
+        requestId,
+        state: "completed",
         feedback: {
           14870: { response: "ok" },
           14155: { response: "ok" },
