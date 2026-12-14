@@ -50,6 +50,8 @@ const messageKeys = [
   "interests_compensation_tooltip",
   "logout_loginAgain_text",
   "requestFeedback_lastFeedback_columnHeader",
+  "feedback_mandates_sectionTitle",
+  "feedback_simpleMemberships_sectionTitle",
 ] as const;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -76,7 +78,7 @@ const messagesDe: Array<[MessageKey, string]> = [
   ["feedbackForm_responseLabel_ok", "Stimmt"],
   ["feedbackForm_responseLabel_wrong", "Falsch"],
   ["feedbackForm_responseLabel_comment", "Kommentar"],
-  ["feedbackForm_completeButton_label", "Abschliessen"],
+  ["feedbackForm_completeButton_label", "Rückmeldung absenden"],
   ["feedbackForm_saveButton_label", "Speichern"],
   ["feedbackRequests_headline", "Offene Rückmeldungsanfragen"],
   ["requests_tableHeader_state", "Status"],
@@ -115,6 +117,8 @@ const messagesDe: Array<[MessageKey, string]> = [
   ],
   ["logout_loginAgain_text", "Erneut einloggen"],
   ["requestFeedback_lastFeedback_columnHeader", "Autorisiert am"],
+  ["feedback_simpleMemberships_sectionTitle", "Einfache Mitgliedschaften"],
+  ["feedback_mandates_sectionTitle", "Mandate"],
 ];
 
 const messagesFr: Array<[MessageKey, string]> = [

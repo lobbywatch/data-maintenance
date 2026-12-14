@@ -9,6 +9,10 @@ import { getSavedResponse } from "../index.ts";
 const style = (
   <Style>
     {css`
+      table {
+        width: 100%;
+      }
+
       fieldset {
         display: flex;
         flex-flow: row wrap;
@@ -83,9 +87,9 @@ export function FeedbackForm({
       </head>
       <h1>{t("feedbackForm_header_text")}</h1>
       <form method="post">
-        <h2>Mandate</h2>
+        <h2>{t("feedback_mandates_sectionTitle")}</h2>
         <Table interests={interests.mandates} request={request} />
-        <h2>Mitgliedschaften</h2>
+        <h2>{t("feedback_simpleMemberships_sectionTitle")}</h2>
         <Table interests={interests.memberships} request={request} />
         <div class="formbuttons">
           <button formaction={completeAction}>

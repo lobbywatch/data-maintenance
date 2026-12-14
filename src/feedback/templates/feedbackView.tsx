@@ -9,6 +9,9 @@ import { getSavedResponse } from "../index.ts";
 const style = (
   <Style>
     {css`
+      table {
+        width: 100%;
+      }
       tr:has(td.ok) {
         background-color: #93ce7c;
       }
@@ -33,9 +36,9 @@ export function FeedbackView({ interests, request, person }: Props) {
     <Fragment>
       <head>{style}</head>
       <h1>{t("feedbackView_header_text", person)}</h1>
-      <h2>Mandate</h2>
+      <h2>{t("feedback_mandates_sectionTitle")}</h2>
       <Table interests={interests.mandates} request={request} />
-      <h2>Einfache Mitgliedschaften</h2>
+      <h2>{t("feedback_simpleMemberships_sectionTitle")}</h2>
       <Table interests={interests.memberships} request={request} />
     </Fragment>
   );
