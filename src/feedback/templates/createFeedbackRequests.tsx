@@ -2,6 +2,7 @@ import { css, Style } from "hono/css";
 import { t } from "../../i18n.ts";
 import type { Person } from "../../lwdata/schema.ts";
 import { Fragment } from "hono/jsx/jsx-runtime";
+import { dateTimeFormat } from "../../datetime.ts";
 
 type Props = {
   action: string;
@@ -25,6 +26,7 @@ export function CreateFeedbackRequests({ action, mps }: Props) {
             <tr>
               <th>{t("tableHeader_firstName")}</th>
               <th>{t("tableHeader_lastName")}</th>
+              <th>{t("requestFeedback_lastFeedback_columnHeader")}</th>
               <th></th>
             </tr>
           </thead>
@@ -33,6 +35,10 @@ export function CreateFeedbackRequests({ action, mps }: Props) {
               <tr>
                 <td>{mp.firstName}</td>
                 <td>{mp.lastName}</td>
+                <td>
+                  {mp.lastFeedbackAt &&
+                    dateTimeFormat.format(mp.lastFeedbackAt)}
+                </td>
                 <td>
                   <input type="hidden" name={`type_${mp.id}`} value={mp.type} />
                   <input type="checkbox" name="personIds" value={mp.id} />

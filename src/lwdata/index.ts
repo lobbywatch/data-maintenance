@@ -1,4 +1,4 @@
-import mariadb, { type Pool } from "mariadb";
+import mariadb from "mariadb";
 import * as config from "../config.ts";
 import {
   interestSchema,
@@ -7,6 +7,9 @@ import {
   type Interest,
   type Person,
 } from "./schema.ts";
+import { Kysely } from "kysely";
+import type { Database } from "./types.ts";
+import { MariadbDialect } from "kysely-mariadb";
 
 const INTEREST_TABLE_SORT_ORDER: Record<Compsensation["type"], number> = {
   paid: 0,
@@ -14,34 +17,41 @@ const INTEREST_TABLE_SORT_ORDER: Record<Compsensation["type"], number> = {
   volunteer: 1,
   payingMember: 2, // payingMember is shown in separate table
 };
+let _db: Kysely<Database>;
 
-let pool: Pool;
+function db(): Kysely<Database> {
+  if (!_db) {
+    const dialect = new MariadbDialect({
+      mariadb: mariadb.createPool({
+        host: config.get("db_host"),
+        user: config.get("db_user"),
+        password: config.get("db_password"),
+        database: "lobbywat_lobbywatch",
+        connectionLimit: 5,
+      }),
+    });
 
-function getPool(): Pool {
-  if (!pool) {
-    pool = mariadb.createPool({
-      host: config.get("db_host"),
-      user: config.get("db_user"),
-      password: config.get("db_password"),
-      database: "lobbywat_lobbywatch",
-      connectionLimit: 5,
+    _db = new Kysely<Database>({
+      dialect,
     });
   }
-  return pool;
+  return _db;
 }
+
 export async function getPersons(): Promise<Array<Person>> {
-  const connection = await getPool().getConnection();
-  const rows = await connection.query<
-    {
-      id: number;
-      vorname: string;
-      nachname: string;
-      arbeitssprache: "de" | "fr";
-    }[]
-  >(
-    "select 'mp' as type, id, nachname, vorname, arbeitssprache from parlamentarier where im_rat_bis is null LIMIT 100", // TODO
-  );
-  connection.end();
+  const rows = await db()
+    .selectFrom("parlamentarier")
+    .select([
+      "id",
+      "vorname",
+      "nachname",
+      "arbeitssprache",
+      "autorisiert_datum",
+    ])
+    .where("im_rat_bis", "is", null)
+    .orderBy("autorisiert_datum", "asc")
+    .limit(100)
+    .execute();
 
   return personSchema.array().parse(
     rows.map((row) => ({
@@ -50,6 +60,7 @@ export async function getPersons(): Promise<Array<Person>> {
       firstName: row.vorname,
       lastName: row.nachname,
       contactLanguage: row.arbeitssprache,
+      lastFeedbackAt: row.autorisiert_datum,
     })),
   );
 }
@@ -58,68 +69,59 @@ export async function getPerson(
   id: Person["id"],
   type: Person["type"],
 ): Promise<Person> {
-  const connection = await getPool().getConnection();
-  const rows = await connection.query<
-    {
-      id: number;
-      vorname: string;
-      nachname: string;
-      arbeitssprache: "de" | "fr";
-    }[]
-  >(
-    "SELECT 'mp' AS type, id, nachname, vorname, arbeitssprache FROM parlamentarier WHERE id = ?",
-    [id],
-  );
-  connection.end();
-  const persons = personSchema.array().parse(
-    rows.map((row) => ({
-      type: "mp",
-      id: row.id,
-      firstName: row.vorname,
-      lastName: row.nachname,
-      contactLanguage: row.arbeitssprache,
-    })),
-  );
-
-  if (persons.length === 1 && persons[0]) {
-    return persons[0];
-  }
-  throw new Error(`found multiple persons for ${id}, ${type}`);
+  const person = await db()
+    .selectFrom("parlamentarier")
+    .select(["id", "vorname", "nachname", "arbeitssprache"])
+    .where("id", "=", id)
+    .executeTakeFirstOrThrow();
+  return personSchema.parse({
+    type,
+    id: person.id,
+    firstName: person.vorname,
+    lastName: person.nachname,
+    contactLanguage: person.arbeitssprache,
+  });
 }
 
 export async function getInterests(
   personId: number,
 ): Promise<{ memberships: Interest[]; mandates: Interest[] }> {
-  const connection = await getPool().getConnection();
   const year = new Date().getFullYear() - 1; // TODO assuming feedbacks are requested in late winter/early spring
-  const rows = await connection.query<
-    {
-      id: number;
-      art: string;
-      funktion_im_gremium: string;
-      org_name_de: string;
-      org_legal_form: string;
-      verguetung: number;
-      beschreibung: string;
-    }[]
-  >(
-    "SELECT ib.id as id, ib.art, ib.funktion_im_gremium, o.name_de AS org_name_de, o.rechtsform AS org_legal_form, ibj.beschreibung, ibj.verguetung \
-    FROM interessenbindung ib \
-    JOIN organisation o ON ib.organisation_id = o.id \
-    JOIN interessenbindung_jahr ibj ON ib.id = ibj.interessenbindung_id \
-     WHERE ibj.jahr = ? AND parlamentarier_id = ? \
-     ORDER BY org_name_de",
-    [year, personId],
-  );
-  connection.end();
+  const rows = await db()
+    .selectFrom("interessenbindung")
+    .innerJoin(
+      "organisation",
+      "organisation.id",
+      "interessenbindung.organisation_id",
+    )
+    .innerJoin(
+      "interessenbindung_jahr",
+      "interessenbindung_jahr.interessenbindung_id",
+      "interessenbindung.id",
+    )
+    .select([
+      "interessenbindung.id",
+      "interessenbindung.art",
+      "interessenbindung.funktion_im_gremium",
+      "organisation.name_de as org_name_de",
+      "organisation.rechtsform as org_legal_form",
+      "interessenbindung_jahr.beschreibung",
+      "interessenbindung_jahr.verguetung",
+    ])
+    .where(({ eb, and }) =>
+      and([
+        eb("interessenbindung_jahr.jahr", "=", year),
+        eb("parlamentarier_id", "=", personId),
+      ]),
+    )
+    .execute();
 
   const interests = interestSchema.array().parse(
     rows.map((row) => ({
       id: row.id,
       kind: row.art,
       function: row.funktion_im_gremium,
-      organisationName: row.org_name_de,
-      organisationLegalForm: row.org_legal_form,
+      organisation: { name: row.org_name_de, legalForm: row.org_legal_form },
       compensation: {
         type: getCompensationType(row.verguetung),
         description: cleanBeschreibung(row.beschreibung),

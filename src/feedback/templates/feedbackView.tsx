@@ -67,8 +67,8 @@ function Table({ interests, request }: TableProps) {
           <tr>
             <td>{interest.kind}</td>
             <td>{interest.function}</td>
-            <td>{interest.organisationName}</td>
-            <td>{interest.organisationLegalForm}</td>
+            <td>{interest.organisation.name}</td>
+            <td>{interest.organisation.legalForm}</td>
             <td>
               {t(
                 `interests_compensation_${interest.compensation.type}`,

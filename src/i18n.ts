@@ -49,6 +49,7 @@ const messageKeys = [
   "interests_compensation_paid",
   "interests_compensation_tooltip",
   "logout_loginAgain_text",
+  "requestFeedback_lastFeedback_columnHeader",
 ] as const;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -113,6 +114,7 @@ const messagesDe: Array<[MessageKey, string]> = [
     "Hier fehlen uns genauere Angaben, teile Sie diese doch mit uns",
   ],
   ["logout_loginAgain_text", "Erneut einloggen"],
+  ["requestFeedback_lastFeedback_columnHeader", "Autorisiert am"],
 ];
 
 const messagesFr: Array<[MessageKey, string]> = [
