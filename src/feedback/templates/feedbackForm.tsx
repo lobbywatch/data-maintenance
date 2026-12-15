@@ -2,7 +2,11 @@ import { css, Style } from "hono/css";
 import { Fragment } from "hono/jsx/jsx-runtime";
 import { t } from "../../i18n.ts";
 import type { Interest } from "../../lwdata/schema.ts";
-import type { PartialFeedbackRequest, SentFeedbackRequest } from "../schema.ts";
+import {
+  partialFeedbackSchema,
+  type PartialFeedbackRequest,
+  type SentFeedbackRequest,
+} from "../schema.ts";
 import type { Versioned } from "../persistence.ts";
 import { getSavedResponse } from "../index.ts";
 import {
@@ -83,6 +87,10 @@ export function FeedbackForm({
         <Table interests={interests.mandates} request={request} />
         <h2>{t("feedback_simpleMemberships_sectionTitle")}</h2>
         <Table interests={interests.memberships} request={request} />
+        <h2>{t("feedbackForm_globalComment_header")}</h2>
+        <textarea id="comment_global" name="comment_global" cols={80} rows={10}>
+          {request.data.state === "partial" ? request.data.form.comment : ""}
+        </textarea>
         <div class="formbuttons">
           <button formaction={completeAction}>
             {t("feedbackForm_completeButton_label")}

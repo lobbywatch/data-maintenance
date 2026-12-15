@@ -157,7 +157,10 @@ export async function savePartialFeedback(
     ...feedbackRequest.data,
     state: "partial",
     updatedAt: new Date().toISOString(),
-    feedback,
+    form: {
+      feedback,
+      comment: body.comment_global,
+    },
   };
   await saveFeedback(updatedRequest, feedbackRequest.version);
 }
@@ -177,7 +180,7 @@ export async function saveCompleteFeedback(
     ...feedbackRequest.data,
     state: "completed",
     updatedAt: new Date().toISOString(),
-    feedback,
+    form: { feedback, comment: body.comment_global },
   };
   await saveFeedback(updatedRequest, feedbackRequest.version);
 }
@@ -226,7 +229,7 @@ export function getSavedResponse(
   ) {
     return { response: undefined };
   }
-  return request.data.feedback?.[interest.id] ?? { response: undefined };
+  return request.data.form.feedback?.[interest.id] ?? { response: undefined };
 }
 
 export function getRecipient(person: Person, currentUser: { email: string }) {

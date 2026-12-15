@@ -21,7 +21,7 @@ import { parseConfig } from "./config.ts";
 
 parseConfig();
 
-const log = createLogger(import.meta.filename);
+const log = createLogger("main");
 const app = new Hono();
 
 app.onError((err, c) => {

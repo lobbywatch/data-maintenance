@@ -12,7 +12,7 @@ const responseSchema = z.enum(["ok", "wrong"]);
 export type FeedbackResponse = z.infer<typeof responseSchema>;
 
 export const feedbackFormDataSchema = z.record(
-  feedbackFormDataFieldNameSchema,
+  feedbackFormDataFieldNameSchema.or(z.literal("comment_global")),
   z.union([responseSchema, z.string()]),
 );
 
@@ -184,7 +184,10 @@ const partialFeedbackRequestSchema = z.strictObject({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   sentAt: z.iso.datetime(),
-  feedback: partialFeedbackSchema,
+  form: z.strictObject({
+    feedback: partialFeedbackSchema,
+    comment: z.string().max(1000).optional(),
+  }),
 });
 export type PartialFeedbackRequest = z.infer<
   typeof partialFeedbackRequestSchema
@@ -203,7 +206,10 @@ const completedFeedbackRequestSchema = z.strictObject({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   sentAt: z.iso.datetime(),
-  feedback: completeFeedbackSchema,
+  form: z.strictObject({
+    feedback: completeFeedbackSchema,
+    comment: z.string().max(1000).optional(),
+  }),
 });
 export type CompletedFeedbackRequest = z.infer<
   typeof completedFeedbackRequestSchema

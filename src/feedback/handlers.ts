@@ -25,6 +25,7 @@ import { isCompleted, isFailed, isNew, isPartial, isSent } from "./schema.ts";
 import { formDataToRecord } from "../handlerUtils.ts";
 import { currentUser, needsAuth } from "../auth.ts";
 import { config } from "../config.ts";
+import { html } from "hono/html";
 
 const app = new Hono();
 export const feedbackHandlers = app;
@@ -106,21 +107,30 @@ app.get(
       if (!feedbackRequest) {
         return c.notFound();
       }
-      const person = await getPerson(
-        feedbackRequest.data.personId,
-        feedbackRequest.data.personType,
-      );
-      const interests = await getInterests(feedbackRequest.data.personId);
-      return c.render(
-        LoggedInLayout({
-          language: getLanguage(c),
-          children: FeedbackView({
-            request: feedbackRequest,
-            interests,
-            person,
+      if (isNew(feedbackRequest) || isFailed(feedbackRequest)) {
+        return c.render(
+          LoggedInLayout({
+            language: getLanguage(c),
+            children: html`<p>failed or new request</p>`,
           }),
-        }),
-      );
+        );
+      } else {
+        const person = await getPerson(
+          feedbackRequest.data.personId,
+          feedbackRequest.data.personType,
+        );
+        const interests = await getInterests(feedbackRequest.data.personId);
+        return c.render(
+          LoggedInLayout({
+            language: getLanguage(c),
+            children: FeedbackView({
+              request: feedbackRequest,
+              interests,
+              person,
+            }),
+          }),
+        );
+      }
     },
   ),
 );
