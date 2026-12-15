@@ -2,6 +2,7 @@ import z from "zod";
 import { createLogger } from "./log.ts";
 
 const log = createLogger("config");
+
 const configSchema = z.strictObject({
   db_user: z.string(),
   db_password: z.string(),
@@ -14,6 +15,10 @@ const configSchema = z.strictObject({
   smtp_user: z.string(),
   smtp_password: z.string(),
   mailer: z.enum(["smtp", "console"]).optional().default("console"),
+  feedback_recipient: z
+    .enum(["person", "currentUser"])
+    .optional()
+    .default("currentUser"),
 });
 type ConfigIn = z.input<typeof configSchema>;
 export type Config = z.output<typeof configSchema>;

@@ -22,6 +22,7 @@ import { getPerson } from "../lwdata/index.ts";
 import { withMailer } from "./mail.ts";
 import type { Interest, Person } from "../lwdata/schema.ts";
 import { createLogger } from "../log.ts";
+import { type User } from "../auth.ts";
 
 const persister: FeedbackPersister = new InMemoryPersister();
 
@@ -84,7 +85,7 @@ export function generateRequestId(): string {
 }
 
 export async function sendFeedbackRequests(
-  mail: { recipient: string; sender: string; replyTo?: string },
+  currentUser: User,
   feedbackRequests: Array<Versioned<FeedbackRequest>>,
 ): Promise<void> {
   if (
@@ -104,15 +105,18 @@ export async function sendFeedbackRequests(
   await withMailer(async (sendMail) => {
     for (const feedbackRequest of feedbackRequests) {
       const secretLink = createSecretLink(feedbackRequest.data);
-      const person = await getPerson(feedbackRequest.data.personId, "mp");
+      const person = await getPerson(
+        feedbackRequest.data.personId,
+        feedbackRequest.data.personType,
+      );
       const template = TEMPLATES[person.type][person.contactLanguage];
       const text = template.body.replace("#LINK#", secretLink.href);
       const result = await sendMail({
-        to: mail.recipient,
-        from: mail.sender,
+        to: getRecipient(person, currentUser),
+        from: config().smtp_user,
         subject: template.subject,
         text,
-        replyTo: mail.replyTo,
+        replyTo: "autorisierung@lobbywatch.ch",
       });
 
       const ts = new Date().toISOString();
@@ -223,4 +227,13 @@ export function getSavedResponse(
     return { response: undefined };
   }
   return request.data.feedback?.[interest.id] ?? { response: undefined };
+}
+
+export function getRecipient(person: Person, currentUser: { email: string }) {
+  switch (config().feedback_recipient) {
+    case "person":
+      return person.email;
+    case "currentUser":
+      return currentUser.email;
+  }
 }
