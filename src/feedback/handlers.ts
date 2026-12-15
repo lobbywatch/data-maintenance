@@ -1,4 +1,3 @@
-import { HTTPException } from "hono/http-exception";
 import { Readable } from "node:stream";
 import { get } from "../config.ts";
 import {
@@ -25,17 +24,14 @@ import z from "zod";
 import { getLanguage } from "../i18n.ts";
 import { isCompleted, isFailed, isNew, isPartial, isSent } from "./schema.ts";
 import { formDataToRecord } from "../handlerUtils.ts";
-import { getAuth } from "@hono/oidc-auth";
-import { createLogger } from "../log.ts";
-
-const log = createLogger("feedbackHandler");
+import { currentUser, needsAuth } from "../auth.ts";
 
 const app = new Hono();
 export const feedbackHandlers = app;
 
 app.get(
   "/request",
-  defineHandler(async function (c) {
+  defineHandler(needsAuth(), async function (c) {
     const mps = await getPersons();
     return c.render(
       LoggedInLayout({
@@ -51,17 +47,14 @@ app.get(
 
 app.post(
   "/createRequests",
-  defineHandler(async function (c) {
-    const auth = await getAuth(c);
-    if (!auth?.email) {
-      throw new HTTPException(401);
-    }
+  defineHandler(needsAuth(), async function (c) {
+    const auth = await currentUser(c);
     const feedbackRequests = await createFeedbackRequests(
       formDataToRecord(await c.req.formData()),
     );
     await sendFeedbackRequests(
       {
-        recipient: auth?.email,
+        recipient: auth.email,
         sender: get("smtp_user"),
         replyTo: "autorisierung@lobbywatch.ch",
       },
@@ -112,88 +105,88 @@ app.get(
 
 app.get(
   "/:requestId/view",
-  defineHandler({ param: z.object({ requestId: z.string() }) })(async function (
-    c,
-    { param },
-  ) {
-    const feedbackRequest = await getFeedbackRequest(param.requestId);
-    if (!feedbackRequest) {
-      return c.notFound();
-    }
-    const person = await getPerson(
-      feedbackRequest.data.personId,
-      feedbackRequest.data.personType,
-    );
-    const interests = await getInterests(feedbackRequest.data.personId);
-    return c.render(
-      LoggedInLayout({
-        language: getLanguage(c),
-        children: FeedbackView({
-          request: feedbackRequest,
-          interests,
-          person,
+  defineHandler({ param: z.object({ requestId: z.string() }) })(
+    needsAuth(),
+    async function (c, { param }) {
+      const feedbackRequest = await getFeedbackRequest(param.requestId);
+      if (!feedbackRequest) {
+        return c.notFound();
+      }
+      const person = await getPerson(
+        feedbackRequest.data.personId,
+        feedbackRequest.data.personType,
+      );
+      const interests = await getInterests(feedbackRequest.data.personId);
+      return c.render(
+        LoggedInLayout({
+          language: getLanguage(c),
+          children: FeedbackView({
+            request: feedbackRequest,
+            interests,
+            person,
+          }),
         }),
-      }),
-    );
-  }),
+      );
+    },
+  ),
 );
 
 app.post(
   "/:requestId/save",
-  defineHandler({ param: z.object({ requestId: z.string() }) })(async function (
-    c,
-    { param },
-  ) {
-    try {
-      const feedbackRequest = await getFeedbackRequest(param.requestId);
-      if (!feedbackRequest) {
-        return c.notFound();
+  defineHandler({ param: z.object({ requestId: z.string() }) })(
+    needsAuth(),
+    async function (c, { param }) {
+      try {
+        const feedbackRequest = await getFeedbackRequest(param.requestId);
+        if (!feedbackRequest) {
+          return c.notFound();
+        }
+        await savePartialFeedback(
+          feedbackRequest,
+          formDataToRecord(await c.req.formData()),
+        );
+        return c.redirect(
+          `/${getLanguage(c)}/feedback/${c.req.param().requestId}/form`,
+        );
+      } catch (error) {
+        console.error(error);
+        return c.status(500);
       }
-      await savePartialFeedback(
-        feedbackRequest,
-        formDataToRecord(await c.req.formData()),
-      );
-      return c.redirect(
-        `/${getLanguage(c)}/feedback/${c.req.param().requestId}/form`,
-      );
-    } catch (error) {
-      console.error(error);
-      return c.status(500);
-    }
-  }),
+    },
+  ),
 );
 
 app.post(
   "/:requestId/complete",
-  defineHandler({ param: z.object({ requestId: z.string() }) })(async function (
-    c,
-    { param },
-  ) {
-    try {
-      const feedbackRequest = await getFeedbackRequest(param.requestId);
-      if (!feedbackRequest) {
-        return c.notFound();
+  defineHandler({ param: z.object({ requestId: z.string() }) })(
+    needsAuth(),
+    async function (c, { param }) {
+      try {
+        const feedbackRequest = await getFeedbackRequest(param.requestId);
+        if (!feedbackRequest) {
+          return c.notFound();
+        }
+        await saveCompleteFeedback(
+          feedbackRequest,
+          formDataToRecord(await c.req.formData()),
+        );
+        return c.render(
+          Layout({
+            lang: getLanguage(c),
+            contentChildren: FeedbackCompleted(),
+          }),
+        );
+      } catch (error) {
+        console.error(error);
+        return c.status(500);
       }
-      await saveCompleteFeedback(
-        feedbackRequest,
-        formDataToRecord(await c.req.formData()),
-      );
-      return c.render(
-        Layout({
-          lang: getLanguage(c),
-          contentChildren: FeedbackCompleted(),
-        }),
-      );
-    } catch (error) {
-      console.error(error);
-      return c.status(500);
-    }
-  }),
+    },
+  ),
 );
 
 app.get(
   "/",
-  defineHandler(async function (c) {
+  defineHandler(needsAuth(), async function (c) {
     const feedbackRequests = await Readable.from(await getFeedbackRequests())
       .map(
         async ({ data: request }) => {
