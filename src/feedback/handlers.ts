@@ -127,55 +127,55 @@ app.get(
 
 app.post(
   "/:requestId/save",
-  defineHandler({ param: z.object({ requestId: z.string() }) })(
-    needsAuth(),
-    async function (c, { param }) {
-      try {
-        const feedbackRequest = await getFeedbackRequest(param.requestId);
-        if (!feedbackRequest) {
-          return c.notFound();
-        }
-        await savePartialFeedback(
-          feedbackRequest,
-          formDataToRecord(await c.req.formData()),
-        );
-        return c.redirect(
-          `/${getLanguage(c)}/feedback/${c.req.param().requestId}/form`,
-        );
-      } catch (error) {
-        console.error(error);
-        return c.status(500);
+  defineHandler({ param: z.object({ requestId: z.string() }) })(async function (
+    c,
+    { param },
+  ) {
+    try {
+      const feedbackRequest = await getFeedbackRequest(param.requestId);
+      if (!feedbackRequest) {
+        return c.notFound();
       }
-    },
-  ),
+      await savePartialFeedback(
+        feedbackRequest,
+        formDataToRecord(await c.req.formData()),
+      );
+      return c.redirect(
+        `/${getLanguage(c)}/feedback/${c.req.param().requestId}/form`,
+      );
+    } catch (error) {
+      console.error(error);
+      return c.status(500);
+    }
+  }),
 );
 
 app.post(
   "/:requestId/complete",
-  defineHandler({ param: z.object({ requestId: z.string() }) })(
-    needsAuth(),
-    async function (c, { param }) {
-      try {
-        const feedbackRequest = await getFeedbackRequest(param.requestId);
-        if (!feedbackRequest) {
-          return c.notFound();
-        }
-        await saveCompleteFeedback(
-          feedbackRequest,
-          formDataToRecord(await c.req.formData()),
-        );
-        return c.render(
-          Layout({
-            lang: getLanguage(c),
-            contentChildren: FeedbackCompleted(),
-          }),
-        );
-      } catch (error) {
-        console.error(error);
-        return c.status(500);
+  defineHandler({ param: z.object({ requestId: z.string() }) })(async function (
+    c,
+    { param },
+  ) {
+    try {
+      const feedbackRequest = await getFeedbackRequest(param.requestId);
+      if (!feedbackRequest) {
+        return c.notFound();
       }
-    },
-  ),
+      await saveCompleteFeedback(
+        feedbackRequest,
+        formDataToRecord(await c.req.formData()),
+      );
+      return c.render(
+        Layout({
+          lang: getLanguage(c),
+          contentChildren: FeedbackCompleted(),
+        }),
+      );
+    } catch (error) {
+      console.error(error);
+      return c.status(500);
+    }
+  }),
 );
 
 app.get(
