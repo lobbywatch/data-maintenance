@@ -16,6 +16,7 @@ import { Layout } from "./templates/layout.tsx";
 import { HTTPException } from "hono/http-exception";
 import { createLogger } from "./log.ts";
 import { currentUser, logout, needsAuth, setupAuth } from "./auth.ts";
+import { compress } from "hono/compress";
 
 const log = createLogger(import.meta.filename);
 const app = new Hono();
@@ -34,6 +35,7 @@ app.use(logger());
 app.use(secureHeaders());
 app.use(contextStorage());
 app.use(jsxRenderer());
+app.use(compress());
 app.use(
   languageDetector({
     // @ts-expect-error yeah, it is readonly
