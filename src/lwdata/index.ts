@@ -47,6 +47,7 @@ export async function getPersons(): Promise<Array<Person>> {
       "nachname",
       "arbeitssprache",
       "autorisiert_datum",
+      "email",
     ])
     .where("im_rat_bis", "is", null)
     .orderBy("autorisiert_datum", "asc")
@@ -61,6 +62,7 @@ export async function getPersons(): Promise<Array<Person>> {
       lastName: row.nachname,
       contactLanguage: row.arbeitssprache,
       lastFeedbackAt: row.autorisiert_datum,
+      email: row.email,
     })),
   );
 }
@@ -71,7 +73,7 @@ export async function getPerson(
 ): Promise<Person> {
   const person = await db()
     .selectFrom("parlamentarier")
-    .select(["id", "vorname", "nachname", "arbeitssprache"])
+    .select(["id", "vorname", "nachname", "arbeitssprache", "email"])
     .where("id", "=", id)
     .executeTakeFirstOrThrow();
   return personSchema.parse({
@@ -80,6 +82,7 @@ export async function getPerson(
     firstName: person.vorname,
     lastName: person.nachname,
     contactLanguage: person.arbeitssprache,
+    email: person.email,
   });
 }
 

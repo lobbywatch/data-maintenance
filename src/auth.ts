@@ -42,7 +42,7 @@ export async function logout(c: Context) {
   return revokeSession(c);
 }
 
-type User = {
+export type User = {
   email: string;
 };
 

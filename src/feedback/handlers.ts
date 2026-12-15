@@ -1,5 +1,4 @@
 import { Readable } from "node:stream";
-import { config } from "../config.ts";
 import {
   createFeedbackRequests,
   sendFeedbackRequests,
@@ -25,6 +24,7 @@ import { getLanguage } from "../i18n.ts";
 import { isCompleted, isFailed, isNew, isPartial, isSent } from "./schema.ts";
 import { formDataToRecord } from "../handlerUtils.ts";
 import { currentUser, needsAuth } from "../auth.ts";
+import { config } from "../config.ts";
 
 const app = new Hono();
 export const feedbackHandlers = app;
@@ -39,6 +39,7 @@ app.get(
         children: CreateFeedbackRequests({
           mps,
           action: `/${c.get("language")}/feedback/createRequests`,
+          feedbackRecipient: config().feedback_recipient,
         }),
       }),
     );
@@ -48,18 +49,11 @@ app.get(
 app.post(
   "/createRequests",
   defineHandler(needsAuth(), async function (c) {
-    const auth = await currentUser(c);
+    const user = await currentUser(c);
     const feedbackRequests = await createFeedbackRequests(
       formDataToRecord(await c.req.formData()),
     );
-    await sendFeedbackRequests(
-      {
-        recipient: auth.email,
-        sender: config().smtp_user,
-        replyTo: "autorisierung@lobbywatch.ch",
-      },
-      feedbackRequests,
-    );
+    await sendFeedbackRequests(user, feedbackRequests);
     return c.redirect(`/${c.get("language")}/feedback`);
   }),
 );

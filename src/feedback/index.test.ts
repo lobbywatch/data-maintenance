@@ -8,6 +8,7 @@ import {
   getFeedbackRequest,
   saveCompleteFeedback,
   generateRequestId,
+  getRecipient,
 } from "./index.ts";
 import * as assert from "node:assert/strict";
 import { ZodError } from "zod";
@@ -15,6 +16,7 @@ import { feedbackRequestSchema, type FeedbackRequest } from "./schema.ts";
 import { setConfig } from "../config.ts";
 import { setMailer, type Mailer } from "./mail.ts";
 import type { Versioned } from "./persistence.ts";
+import type { Person } from "../lwdata/schema.ts";
 
 const defaultConfig = {
   base_url: "https://test.ch",
@@ -295,5 +297,36 @@ describe("saveCompleteFeedback", async () => {
         },
       },
     });
+  });
+});
+
+describe("getRecipient", () => {
+  const person: Person = {
+    email: "person@person.ch",
+    type: "mp",
+    id: 0,
+    firstName: "",
+    lastName: "",
+    contactLanguage: "de",
+  };
+
+  const user = { email: "user@user.ch" };
+
+  it("must return current user's email if config is set to 'currentUser'", () => {
+    setConfig({
+      ...defaultConfig,
+      feedback_recipient: "currentUser",
+    });
+
+    assert.equal(getRecipient(person, user), "user@user.ch");
+  });
+
+  it("must return person's email if config is set to 'person'", () => {
+    setConfig({
+      ...defaultConfig,
+      feedback_recipient: "person",
+    });
+
+    assert.equal(getRecipient(person, user), "person@person.ch");
   });
 });

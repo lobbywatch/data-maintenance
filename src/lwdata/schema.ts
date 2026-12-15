@@ -14,6 +14,7 @@ export const personSchema = z.strictObject({
   lastName: z.string(),
   contactLanguage: z.enum(["de", "fr"]),
   lastFeedbackAt: z.date().nullish(),
+  email: z.email(),
 });
 export type Person = z.infer<typeof personSchema>;
 

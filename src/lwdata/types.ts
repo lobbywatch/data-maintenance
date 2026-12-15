@@ -15,6 +15,7 @@ export interface PersonTable {
   arbeitssprache: "de" | "fr";
   autorisiert_datum: string;
   im_rat_bis: Date;
+  email: string;
 }
 export type DbPerson = Selectable<PersonTable>;
 export type DbNewPerson = Insertable<PersonTable>;

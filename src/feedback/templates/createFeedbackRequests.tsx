@@ -3,13 +3,19 @@ import { t } from "../../i18n.ts";
 import type { Person } from "../../lwdata/schema.ts";
 import { Fragment } from "hono/jsx/jsx-runtime";
 import { dateTimeFormat } from "../../datetime.ts";
+import type { Config } from "../../config.ts";
 
 type Props = {
   action: string;
   mps: Array<Person>;
+  feedbackRecipient: Config["feedback_recipient"];
 };
 
-export function CreateFeedbackRequests({ action, mps }: Props) {
+export function CreateFeedbackRequests({
+  action,
+  mps,
+  feedbackRecipient,
+}: Props) {
   const style = css`
     .scroll-follower {
       position: fixed;
@@ -47,7 +53,11 @@ export function CreateFeedbackRequests({ action, mps }: Props) {
             ))}
           </tbody>
         </table>
-        <button class="scroll-follower">{t("table_newFeedbackButton")}</button>
+        <button class="scroll-follower">
+          {feedbackRecipient === "person"
+            ? t("createFeedbackRequest_sendToPerson_buttonText")
+            : t("createFeedbackRequest_sendToActiveUser_buttonText")}
+        </button>
       </form>
     </Fragment>
   );

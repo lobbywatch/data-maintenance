@@ -9,7 +9,6 @@ const log = createLogger("i18n");
 // TODO move messages into JSON files and add some completeness checks
 
 const messageKeys = [
-  "table_newFeedbackButton",
   "tableHeader_lastName",
   "tableHeader_firstName",
   "navTitle_feedback",
@@ -63,6 +62,8 @@ const messageKeys = [
   "interest_function_praesident",
   "interest_function_vizepraesident",
   "interest_mainOccupation_hintText",
+  "createFeedbackRequest_sendToPerson_buttonText",
+  "createFeedbackRequest_sendToActiveUser_buttonText",
 ] as const;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -75,7 +76,6 @@ export type SupportedLocale = z.infer<typeof supportedLocalesSchema>;
 export const fallbackLocale: SupportedLocale = "de";
 
 const messagesDe: Array<[MessageKey, string]> = [
-  ["table_newFeedbackButton", "Rückmeldung anfragen"],
   ["tableHeader_lastName", "Nachname"],
   ["tableHeader_firstName", "Vorname"],
   ["navTitle_feedback", "Rückmeldungen"],
@@ -141,10 +141,17 @@ const messagesDe: Array<[MessageKey, string]> = [
   ["interest_function_praesident", "Präsident:in"],
   ["interest_function_vizepraesident", "Vizepräsident:in"],
   ["interest_mainOccupation_hintText", "hauptberuflich"],
+  [
+    "createFeedbackRequest_sendToPerson_buttonText",
+    "Rückmeldung anfragen (echt jetzt)",
+  ],
+  [
+    "createFeedbackRequest_sendToActiveUser_buttonText",
+    "Rückmeldung anfragen (als Test an dich gesendet)",
+  ],
 ];
 
 const messagesFr: Array<[MessageKey, string]> = [
-  ["table_newFeedbackButton", "demander commentaires"],
   ["tableHeader_lastName", "nom"],
   ["tableHeader_firstName", "prènom"],
   ["navTitle_feedback", "commentaires"],
