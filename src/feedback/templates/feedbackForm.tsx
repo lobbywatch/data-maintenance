@@ -128,8 +128,10 @@ function Table({
       <tbody>
         {interests.map((interest) => (
           <tr>
-            <td>{interest.kind}</td>
-            <td>{interest.function}</td>
+            <td>{t(`interest_kind_${interest.kind}`)}</td>
+            <td>
+              {interest.function && t(`interest_function_${interest.function}`)}
+            </td>
             <td>{interest.organisation.name}</td>
             <td>{interest.organisation.legalForm}</td>
             <td>

@@ -52,6 +52,16 @@ const messageKeys = [
   "requestFeedback_lastFeedback_columnHeader",
   "feedback_mandates_sectionTitle",
   "feedback_simpleMemberships_sectionTitle",
+  "interest_kind_mitglied",
+  "interest_kind_vorstand",
+  "interest_kind_beirat",
+  "interest_kind_taetig",
+  "interest_kind_geschaeftsfuehrend",
+  "interest_kind_gesellschafter",
+  "interest_kind_finanziell",
+  "interest_function_mitglied",
+  "interest_function_praesident",
+  "interest_function_vizepraesident",
 ] as const;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -119,6 +129,16 @@ const messagesDe: Array<[MessageKey, string]> = [
   ["requestFeedback_lastFeedback_columnHeader", "Autorisiert am"],
   ["feedback_simpleMemberships_sectionTitle", "Einfache Mitgliedschaften"],
   ["feedback_mandates_sectionTitle", "Mandate"],
+  ["interest_kind_mitglied", "Mitglied"],
+  ["interest_kind_vorstand", "Vorstand"],
+  ["interest_kind_beirat", "Beirat"],
+  ["interest_kind_taetig", "Tätig"],
+  ["interest_kind_geschaeftsfuehrend", "Geschäftsführend"],
+  ["interest_kind_gesellschafter", "Gesellschafter:in"],
+  ["interest_kind_finanziell", "Finanziell"],
+  ["interest_function_mitglied", "Mitglied"],
+  ["interest_function_praesident", "Präsident:in"],
+  ["interest_function_vizepraesident", "Vizepräsident:in"],
 ];
 
 const messagesFr: Array<[MessageKey, string]> = [
