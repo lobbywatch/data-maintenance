@@ -17,6 +17,9 @@ import { HTTPException } from "hono/http-exception";
 import { createLogger } from "./log.ts";
 import { currentUser, logout, needsAuth, setupAuth } from "./auth.ts";
 import { compress } from "hono/compress";
+import { parseConfig } from "./config.ts";
+
+parseConfig();
 
 const log = createLogger(import.meta.filename);
 const app = new Hono();

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { get } from "../config.ts";
+import { config } from "../config.ts";
 import {
   completeFeedbackSchema,
   createFeedbackRequestSchema,
@@ -50,11 +50,11 @@ const TEMPLATES: Record<
 };
 
 export function createSecretLink(request: FeedbackRequest): URL {
-  return new URL(`/de/feedback/${request.requestId}/form`, get("base_url"));
+  return new URL(`/de/feedback/${request.requestId}/form`, config().base_url);
 }
 
 export function createViewLink(request: FeedbackRequest): URL {
-  return new URL(`/de/feedback/${request.requestId}/view`, get("base_url"));
+  return new URL(`/de/feedback/${request.requestId}/view`, config().base_url);
 }
 
 export async function createFeedbackRequests(

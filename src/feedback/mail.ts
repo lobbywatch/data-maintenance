@@ -5,7 +5,7 @@ import {
   type SMTPTransportOptions,
 } from "nodemailer";
 
-import { get } from "../config.ts";
+import { config } from "../config.ts";
 import { createLogger } from "../log.ts";
 
 const log = createLogger("mailer");
@@ -63,7 +63,7 @@ class SMTPMailer implements Mailer {
   open(): void {
     this.#mailer = createTransport({
       service: "infomaniak",
-      auth: { user: get("smtp_user"), pass: get("smtp_pass") },
+      auth: { user: config().smtp_user, pass: config().smtp_password },
     });
     this.#log.debug("transport created");
   }
@@ -123,7 +123,7 @@ function getMailer(): Mailer {
   if (_mailer) {
     return _mailer;
   }
-  if (process.env.NODE_ENV === "production") {
+  if (config().mailer === "smtp") {
     return new SMTPMailer();
   }
   return new ConsoleMailer();

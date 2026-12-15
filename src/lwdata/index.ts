@@ -1,5 +1,5 @@
 import mariadb from "mariadb";
-import * as config from "../config.ts";
+import { config } from "../config.ts";
 import {
   interestSchema,
   personSchema,
@@ -23,9 +23,9 @@ function db(): Kysely<Database> {
   if (!_db) {
     const dialect = new MariadbDialect({
       mariadb: mariadb.createPool({
-        host: config.get("db_host"),
-        user: config.get("db_user"),
-        password: config.get("db_password"),
+        host: config().db_host,
+        user: config().db_user,
+        password: config().db_password,
         database: "lobbywat_lobbywatch",
         connectionLimit: 5,
       }),

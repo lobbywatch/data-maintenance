@@ -16,6 +16,19 @@ import { setConfig } from "../config.ts";
 import { setMailer, type Mailer } from "./mail.ts";
 import type { Versioned } from "./persistence.ts";
 
+const defaultConfig = {
+  base_url: "https://test.ch",
+  db_user: "",
+  db_password: "",
+  db_host: "",
+  oidc_server: "http://w.ch",
+  oidc_client_id: "",
+  oidc_client_secret: "",
+  oidc_auth_secret:
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  smtp_user: "",
+  smtp_password: "",
+};
 describe("parsePartialFeedback", () => {
   it("must parse a correct form payload", () => {
     const formData = {
@@ -126,18 +139,7 @@ describe("sendFeedbackRequests", async () => {
         return { ok: true, messageId: "something" };
       },
     });
-    setConfig({
-      base_url: "https://test.ch",
-      db_user: "",
-      db_password: "",
-      db_host: "",
-      oidc_server: "http://w.ch",
-      oidc_client_id: "",
-      oidc_client_secret: "",
-      oidc_auth_secret: "",
-      smtp_user: "",
-      smtp_pass: "",
-    });
+    setConfig(defaultConfig);
 
     const {
       sendFeedbackRequests,
@@ -188,18 +190,7 @@ describe("sendFeedbackRequests", async () => {
       send: tc.mock.fn(),
     };
     setMailer(mockMailer);
-    setConfig({
-      base_url: "https://test.ch",
-      db_user: "",
-      db_password: "",
-      db_host: "",
-      oidc_server: "http://w.ch",
-      oidc_client_id: "",
-      oidc_client_secret: "",
-      oidc_auth_secret: "",
-      smtp_user: "",
-      smtp_pass: "",
-    });
+    setConfig(defaultConfig);
 
     const { saveFeedback, sendFeedbackRequests, getFeedbackRequests } =
       await import(`./index.ts?${tc.name}`);

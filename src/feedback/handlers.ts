@@ -1,5 +1,5 @@
 import { Readable } from "node:stream";
-import { get } from "../config.ts";
+import { config } from "../config.ts";
 import {
   createFeedbackRequests,
   sendFeedbackRequests,
@@ -55,7 +55,7 @@ app.post(
     await sendFeedbackRequests(
       {
         recipient: auth.email,
-        sender: get("smtp_user"),
+        sender: config().smtp_user,
         replyTo: "autorisierung@lobbywatch.ch",
       },
       feedbackRequests,
