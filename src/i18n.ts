@@ -62,6 +62,7 @@ const messageKeys = [
   "interest_function_mitglied",
   "interest_function_praesident",
   "interest_function_vizepraesident",
+  "interest_mainOccupation_hintText",
 ] as const;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -139,6 +140,7 @@ const messagesDe: Array<[MessageKey, string]> = [
   ["interest_function_mitglied", "Mitglied"],
   ["interest_function_praesident", "Präsident:in"],
   ["interest_function_vizepraesident", "Vizepräsident:in"],
+  ["interest_mainOccupation_hintText", "hauptberuflich"],
 ];
 
 const messagesFr: Array<[MessageKey, string]> = [

@@ -5,6 +5,10 @@ import type { Interest } from "../../lwdata/schema.ts";
 import type { PartialFeedbackRequest, SentFeedbackRequest } from "../schema.ts";
 import type { Versioned } from "../persistence.ts";
 import { getSavedResponse } from "../index.ts";
+import {
+  InterestTableCommonColumns,
+  InterestTableCommonHeaderColumns,
+} from "./feedbackView.tsx";
 
 const style = (
   <Style>
@@ -49,18 +53,6 @@ const style = (
         bottom: 0;
         background: var(--bg-color);
         padding-block: var(--s1);
-      }
-
-      details.unknown-compensation-hint {
-        display: inline;
-        summary {
-          display: inline;
-        }
-        span {
-          background-color: var(--brand-color);
-          padding: var(--s-1) var(--s1);
-          border-radius: var(--border-radius);
-        }
       }
     `}
   </Style>
@@ -115,49 +107,14 @@ function Table({
     <table>
       <thead>
         <tr>
-          <th class="limited">{t("feedbackForm_tableHeader_kind")}</th>
-          <th class="limited">{t("feedbackForm_tableHeader_function")}</th>
-          <th>{t("feedbackForm_tableHeader_organisationName")}</th>
-          <th class="limited">
-            {t("feedbackView_tableHeader_organisationLegalForm")}
-          </th>
-          <th>{t("feedbackView_tableHeader_compensation")}</th>
+          {InterestTableCommonHeaderColumns()}
           <th>{t("feedbackView_tableHeader_form")}</th>
         </tr>
       </thead>
       <tbody>
         {interests.map((interest) => (
           <tr>
-            <td>{t(`interest_kind_${interest.kind}`)}</td>
-            <td>
-              {interest.function && t(`interest_function_${interest.function}`)}
-            </td>
-            <td>{interest.organisation.name}</td>
-            <td>{interest.organisation.legalForm}</td>
-            <td>
-              {t(
-                `interests_compensation_${interest.compensation.type}`,
-                interest.compensation,
-              )}
-              {interest.compensation.description && (
-                <Fragment>
-                  <br />
-                  <i>{interest.compensation.description}</i>
-                </Fragment>
-              )}
-              {interest.compensation.type == "paidUnknown" && (
-                <details class="unknown-compensation-hint">
-                  <summary>
-                    <img
-                      width="30"
-                      height="30"
-                      src="/assets/the-all-seeking-eye.png"
-                    />
-                  </summary>
-                  <span>{t("interests_compensation_tooltip")}</span>
-                </details>
-              )}
-            </td>
+            {InterestTableCommonColumns(interest)}
             <td>
               <fieldset>
                 <legend>{t("feedbackForm_response_legend")}</legend>

@@ -103,6 +103,7 @@ export async function getInterests(
       "interessenbindung.id",
       "interessenbindung.art",
       "interessenbindung.funktion_im_gremium",
+      "interessenbindung.hauptberuflich",
       "organisation.name_de as org_name_de",
       "organisation.rechtsform as org_legal_form",
       "interessenbindung_jahr.beschreibung",
@@ -127,6 +128,7 @@ export async function getInterests(
         description: cleanBeschreibung(row.beschreibung),
         amount: row.verguetung,
       },
+      mainOccupation: row.hauptberuflich,
     })),
   );
 
@@ -137,7 +139,8 @@ export async function getInterests(
       .sort(
         (a, b) =>
           INTEREST_TABLE_SORT_ORDER[a.compensation.type] -
-          INTEREST_TABLE_SORT_ORDER[b.compensation.type],
+          a.mainOccupation -
+          (INTEREST_TABLE_SORT_ORDER[b.compensation.type] - b.mainOccupation),
       ),
   };
 }

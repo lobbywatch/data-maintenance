@@ -1,12 +1,12 @@
 import { css, Style } from "hono/css";
-import { Fragment } from "hono/jsx/jsx-runtime";
+import { Fragment, type JSX } from "hono/jsx/jsx-runtime";
 import type { Interest, Person } from "../../lwdata/schema.ts";
 import type { FeedbackRequest } from "../schema.ts";
 import type { Versioned } from "../persistence.ts";
 import { t } from "../../i18n.ts";
 import { getSavedResponse } from "../index.ts";
 
-const style = (
+const feedbackViewStyle = (
   <Style>
     {css`
       table {
@@ -34,7 +34,7 @@ type Props = {
 export function FeedbackView({ interests, request, person }: Props) {
   return (
     <Fragment>
-      <head>{style}</head>
+      <head>{feedbackViewStyle}</head>
       <h1>{t("feedbackView_header_text", person)}</h1>
       <h2>{t("feedback_mandates_sectionTitle")}</h2>
       <Table interests={interests.mandates} request={request} />
@@ -54,13 +54,7 @@ function Table({ interests, request }: TableProps) {
     <table>
       <thead>
         <tr>
-          <th class="limited">{t("feedbackView_tableHeader_kind")}</th>
-          <th class="limited">{t("feedbackView_tableHeader_function")}</th>
-          <th>{t("feedbackView_tableHeader_organisationName")}</th>
-          <th class="limited">
-            {t("feedbackView_tableHeader_organisationLegalForm")}
-          </th>
-          <th>{t("feedbackView_tableHeader_compensation")}</th>
+          {InterestTableCommonHeaderColumns()}
           <th>{t("feedbackView_tableHeader_response")}</th>
           <th>{t("feedbackView_tableHeader_comment")}</th>
         </tr>
@@ -68,24 +62,7 @@ function Table({ interests, request }: TableProps) {
       <tbody>
         {interests.map((interest) => (
           <tr>
-            <td>{t(`interest_kind_${interest.kind}`)}</td>
-            <td>
-              {interest.function && t(`interest_function_${interest.function}`)}
-            </td>
-            <td>{interest.organisation.name}</td>
-            <td>{interest.organisation.legalForm}</td>
-            <td>
-              {t(
-                `interests_compensation_${interest.compensation.type}`,
-                interest.compensation,
-              )}
-              {interest.compensation.description && (
-                <Fragment>
-                  <br />
-                  <i>{interest.compensation.description}</i>
-                </Fragment>
-              )}
-            </td>
+            {InterestTableCommonColumns(interest)}
             <td class={getSavedResponse(request, interest).response}>
               {getSavedResponse(request, interest).response}
             </td>
@@ -94,5 +71,80 @@ function Table({ interests, request }: TableProps) {
         ))}
       </tbody>
     </table>
+  );
+}
+
+export function InterestTableCommonHeaderColumns() {
+  return (
+    <Fragment>
+      <th class="limited">{t("feedbackView_tableHeader_kind")}</th>
+      <th class="limited">{t("feedbackView_tableHeader_function")}</th>
+      <th>{t("feedbackView_tableHeader_organisationName")}</th>
+      <th class="limited">
+        {t("feedbackView_tableHeader_organisationLegalForm")}
+      </th>
+      <th>{t("feedbackView_tableHeader_compensation")}</th>
+    </Fragment>
+  );
+}
+
+export function InterestTableCommonColumns(interest: Interest) {
+  return (
+    <Fragment>
+      <td>
+        {t(`interest_kind_${interest.kind}`)}
+        {interest.mainOccupation
+          ? ` (${t("interest_mainOccupation_hintText")})`
+          : null}
+      </td>
+      <td>
+        {interest.function && t(`interest_function_${interest.function}`)}
+      </td>
+      <td>{interest.organisation.name}</td>
+      <td>{interest.organisation.legalForm}</td>
+      <td>
+        {t(
+          `interests_compensation_${interest.compensation.type}`,
+          interest.compensation,
+        )}
+        {interest.compensation.description && (
+          <Fragment>
+            <br />
+            <i>{interest.compensation.description}</i>
+          </Fragment>
+        )}
+        {interest.compensation.type == "paidUnknown" && CompensationHint()}
+      </td>
+    </Fragment>
+  );
+}
+
+const compensationHintStyle = (
+  <Style>{css`
+    details.unknown-compensation-hint {
+      display: inline;
+      summary {
+        display: inline;
+      }
+      span {
+        background-color: var(--brand-color);
+        padding: var(--s-1) var(--s1);
+        border-radius: var(--border-radius);
+      }
+    }
+  `}</Style>
+);
+
+function CompensationHint(): JSX.Element {
+  return (
+    <Fragment>
+      {compensationHintStyle}
+      <details class="unknown-compensation-hint">
+        <summary>
+          <img width="30" height="30" src="/assets/the-all-seeking-eye.png" />
+        </summary>
+        <span>{t("interests_compensation_tooltip")}</span>
+      </details>
+    </Fragment>
   );
 }

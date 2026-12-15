@@ -35,6 +35,7 @@ export interface InterestTable {
   funktion_im_gremium: Interest["function"];
   parlamentarier_id: number;
   organisation_id: number;
+  hauptberuflich: number;
 }
 export type DbInterest = Selectable<InterestTable>;
 export type DbNewInterest = Insertable<InterestTable>;

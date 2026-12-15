@@ -38,5 +38,6 @@ export const interestSchema = z.strictObject({
   function: z.enum(["praesident", "vizepraesident", "mitglied"]).nullable(),
   organisation: organisationSchema,
   compensation: compensationSchema,
+  mainOccupation: z.number(),
 });
 export type Interest = z.infer<typeof interestSchema>;
