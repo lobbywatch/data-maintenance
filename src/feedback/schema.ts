@@ -12,7 +12,7 @@ const responseSchema = z.enum(["ok", "wrong"]);
 export type FeedbackResponse = z.infer<typeof responseSchema>;
 
 export const feedbackFormDataSchema = z.record(
-  feedbackFormDataFieldNameSchema,
+  feedbackFormDataFieldNameSchema.or(z.literal("comment_global")),
   z.union([responseSchema, z.string()]),
 );
 
@@ -47,39 +47,49 @@ export function preprocessFormData(
   return Object.fromEntries(responses);
 }
 
-export const completeFeedbackSchema = z.record(
-  z.string(),
-  z.xor([
-    z.strictObject({
-      response: z.literal(responseSchema.enum.ok),
-    }),
-    z.strictObject({
-      response: z.literal(responseSchema.enum.wrong),
-      comment: z.string().min(1).max(500),
-    }),
-  ]),
-);
+export const completeFeedbackSchema = z.strictObject({
+  comment: z.string().max(1000).optional(),
+  interests: z.record(
+    z.string(),
+    z.xor([
+      z.strictObject({
+        response: z.literal(responseSchema.enum.ok),
+      }),
+      z.strictObject({
+        response: z.literal(responseSchema.enum.wrong),
+        comment: z.string().min(1).max(500),
+      }),
+    ]),
+  ),
+});
 
 export type CompleteFeedback = z.infer<typeof completeFeedbackSchema>;
 
-export const partialFeedbackSchema = z.record(
-  z.string(),
-  z.xor([
-    z.strictObject({
-      response: z.literal(responseSchema.enum.ok),
-    }),
-    z.strictObject({
-      response: z.literal(responseSchema.enum.wrong),
-      comment: z.string().max(500).optional(),
-    }),
-  ]),
-);
+export const partialFeedbackSchema = z.strictObject({
+  comment: z.string().max(1000).optional(),
+  interests: z.record(
+    z.string(),
+    z.xor([
+      z.strictObject({
+        response: z.literal(responseSchema.enum.ok),
+      }),
+      z.strictObject({
+        response: z.literal(responseSchema.enum.wrong),
+        comment: z.string().max(500).optional(),
+      }),
+    ]),
+  ),
+});
 export type PartialFeedback = z.infer<typeof partialFeedbackSchema>;
 
-const stringToNumber = z.codec(z.string().regex(z.regexes.number), z.number(), {
-  decode: (str) => Number.parseFloat(str),
-  encode: (num) => num.toString(),
-});
+export const stringToNumber = z.codec(
+  z.string().regex(z.regexes.number),
+  z.number(),
+  {
+    decode: (str) => Number.parseInt(str),
+    encode: (num) => num.toString(),
+  },
+);
 
 export const createFeedbackRequestSchema = z.preprocess(
   (value) => {
@@ -184,7 +194,7 @@ const partialFeedbackRequestSchema = z.strictObject({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   sentAt: z.iso.datetime(),
-  feedback: partialFeedbackSchema,
+  form: partialFeedbackSchema,
 });
 export type PartialFeedbackRequest = z.infer<
   typeof partialFeedbackRequestSchema
@@ -203,7 +213,7 @@ const completedFeedbackRequestSchema = z.strictObject({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   sentAt: z.iso.datetime(),
-  feedback: completeFeedbackSchema,
+  form: completeFeedbackSchema,
 });
 export type CompletedFeedbackRequest = z.infer<
   typeof completedFeedbackRequestSchema

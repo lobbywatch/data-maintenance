@@ -1,7 +1,12 @@
 import { css, Style } from "hono/css";
 import { Fragment, type JSX } from "hono/jsx/jsx-runtime";
 import type { Interest, Person } from "../../lwdata/schema.ts";
-import type { FeedbackRequest } from "../schema.ts";
+import type {
+  CompletedFeedbackRequest,
+  FeedbackRequest,
+  PartialFeedbackRequest,
+  SentFeedbackRequest,
+} from "../schema.ts";
 import type { Versioned } from "../persistence.ts";
 import { t } from "../../i18n.ts";
 import { getSavedResponse } from "../index.ts";
@@ -27,7 +32,9 @@ const feedbackViewStyle = (
 
 type Props = {
   interests: { mandates: Array<Interest>; memberships: Array<Interest> };
-  request: Versioned<FeedbackRequest>;
+  request: Versioned<
+    SentFeedbackRequest | PartialFeedbackRequest | CompletedFeedbackRequest
+  >;
   person: Person;
 };
 
@@ -40,6 +47,10 @@ export function FeedbackView({ interests, request, person }: Props) {
       <Table interests={interests.mandates} request={request} />
       <h2>{t("feedback_simpleMemberships_sectionTitle")}</h2>
       <Table interests={interests.memberships} request={request} />
+      <h2>{t("feedbackForm_globalComment_header")}</h2>
+      <blockquote>
+        {request.data.state !== "sent" ? request.data.form?.comment : ""}
+      </blockquote>
     </Fragment>
   );
 }

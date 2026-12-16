@@ -31,6 +31,7 @@ const defaultConfig = {
   smtp_user: "",
   smtp_password: "",
 };
+
 describe("parsePartialFeedback", () => {
   it("must parse a correct form payload", () => {
     const formData = {
@@ -44,8 +45,11 @@ describe("parsePartialFeedback", () => {
     const parsed = parsePartialFeedback(formData);
 
     assert.deepStrictEqual(parsed, {
-      14870: { response: "ok" },
-      15628: { response: "wrong", comment: "" },
+      comment: "",
+      interests: {
+        14870: { response: "ok" },
+        15628: { response: "wrong", comment: "" },
+      },
     });
   });
 });
@@ -58,13 +62,17 @@ describe("parseCompleteFeedback", () => {
       response_15628: "wrong",
       comment_15628: "haha",
       comment_7957: "", // textarea fields always show up, even if empty
+      comment_global: "good stuff",
     };
 
     const parsed = parseCompleteFeedback(formData);
 
     assert.deepStrictEqual(parsed, {
-      14870: { response: "ok" },
-      15628: { response: "wrong", comment: "haha" },
+      comment: "good stuff",
+      interests: {
+        14870: { response: "ok" },
+        15628: { response: "wrong", comment: "haha" },
+      },
     });
   });
 
@@ -256,7 +264,10 @@ describe("savePartialFeedback", async () => {
       data: {
         requestId,
         state: "partial",
-        feedback: { 14870: { response: "ok" }, 14155: { response: "ok" } },
+        form: {
+          comment: "",
+          interests: { 14870: { response: "ok" }, 14155: { response: "ok" } },
+        },
       },
     });
   });
@@ -271,6 +282,7 @@ describe("saveCompleteFeedback", async () => {
       comment_14155: "",
       response_15628: "wrong",
       comment_15628: "some stuff",
+      comment_global: "go away",
     };
     const requestId = generateRequestId();
     const request: FeedbackRequest = {
@@ -290,10 +302,13 @@ describe("saveCompleteFeedback", async () => {
       data: {
         requestId,
         state: "completed",
-        feedback: {
-          14870: { response: "ok" },
-          14155: { response: "ok" },
-          15628: { response: "wrong", comment: "some stuff" },
+        form: {
+          comment: "go away",
+          interests: {
+            14870: { response: "ok" },
+            14155: { response: "ok" },
+            15628: { response: "wrong", comment: "some stuff" },
+          },
         },
       },
     });

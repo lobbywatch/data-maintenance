@@ -64,6 +64,7 @@ const messageKeys = [
   "interest_mainOccupation_hintText",
   "createFeedbackRequest_sendToPerson_buttonText",
   "createFeedbackRequest_sendToActiveUser_buttonText",
+  "feedbackForm_globalComment_header",
 ] as const;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -149,6 +150,7 @@ const messagesDe: Array<[MessageKey, string]> = [
     "createFeedbackRequest_sendToActiveUser_buttonText",
     "Rückmeldung anfragen (als Test an dich gesendet)",
   ],
+  ["feedbackForm_globalComment_header", "Allgemeiner Kommentar"],
 ];
 
 const messagesFr: Array<[MessageKey, string]> = [

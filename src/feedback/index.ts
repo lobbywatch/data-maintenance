@@ -157,7 +157,7 @@ export async function savePartialFeedback(
     ...feedbackRequest.data,
     state: "partial",
     updatedAt: new Date().toISOString(),
-    feedback,
+    form: feedback,
   };
   await saveFeedback(updatedRequest, feedbackRequest.version);
 }
@@ -177,7 +177,7 @@ export async function saveCompleteFeedback(
     ...feedbackRequest.data,
     state: "completed",
     updatedAt: new Date().toISOString(),
-    feedback,
+    form: feedback,
   };
   await saveFeedback(updatedRequest, feedbackRequest.version);
 }
@@ -196,12 +196,18 @@ export async function getFeedbackRequests(): Promise<
 
 export function parseCompleteFeedback(body: unknown): CompleteFeedback {
   const parsedBody = feedbackFormDataSchema.parse(body);
-  return completeFeedbackSchema.parse(preprocessFormData(parsedBody));
+  return completeFeedbackSchema.parse({
+    comment: parsedBody.comment_global ?? "",
+    interests: preprocessFormData(parsedBody),
+  });
 }
 
 export function parsePartialFeedback(body: unknown): PartialFeedback {
   const parsedBody = feedbackFormDataSchema.parse(body);
-  return partialFeedbackSchema.parse(preprocessFormData(parsedBody));
+  return partialFeedbackSchema.parse({
+    comment: parsedBody.comment_global ?? "",
+    interests: preprocessFormData(parsedBody),
+  });
 }
 
 export async function saveFeedback(
@@ -226,7 +232,7 @@ export function getSavedResponse(
   ) {
     return { response: undefined };
   }
-  return request.data.feedback?.[interest.id] ?? { response: undefined };
+  return request.data.form.interests?.[interest.id] ?? { response: undefined };
 }
 
 export function getRecipient(person: Person, currentUser: { email: string }) {
