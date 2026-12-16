@@ -61,6 +61,10 @@ type TableProps = {
 };
 
 function Table({ interests, request }: TableProps) {
+  if (interests.length === 0) {
+    return <p>{t("feedbackForm_noKnownInterests_text")}</p>;
+  }
+
   return (
     <table>
       <thead>

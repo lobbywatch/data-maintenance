@@ -110,6 +110,10 @@ function Table({
   interests: Array<Interest>;
   request: Versioned<SentFeedbackRequest | PartialFeedbackRequest>;
 }) {
+  if (interests.length === 0) {
+    return <p>{t("feedbackForm_noKnownInterests_text")}</p>;
+  }
+
   return (
     <table>
       <thead>
