@@ -8,8 +8,16 @@ import {
   type Person,
 } from "./schema.ts";
 import { Kysely } from "kysely";
-import type { Database } from "./types.ts";
+import type { Database, DbPerson } from "./types.ts";
 import { MariadbDialect } from "kysely-mariadb";
+
+export type Paginated<T = unknown> = {
+  data: T;
+  page: number;
+  total: bigint;
+  hasPrevious: boolean;
+  hasNext: boolean;
+};
 
 const INTEREST_TABLE_SORT_ORDER: Record<Compsensation["type"], number> = {
   paid: 0,
@@ -38,8 +46,11 @@ function db(): Kysely<Database> {
   return _db;
 }
 
-export async function getPersons(): Promise<Array<Person>> {
-  const rows = await db()
+export async function getActivePersons(options: {
+  page: { num: number; size: number };
+  orderBy: { name: keyof DbPerson; order: "asc" | "desc" };
+}): Promise<Paginated<Array<Person>>> {
+  const unlimitedQuery = db()
     .selectFrom("parlamentarier")
     .select([
       "id",
@@ -50,11 +61,20 @@ export async function getPersons(): Promise<Array<Person>> {
       "email",
     ])
     .where("im_rat_bis", "is", null)
-    .orderBy("autorisiert_datum", "asc")
-    .limit(100)
+    .orderBy(options.orderBy.name, options.orderBy.order);
+
+  const count = await unlimitedQuery
+    .clearSelect()
+    .select(db().fn.countAll().as("count"))
+    .executeTakeFirstOrThrow();
+
+  const offset = (options.page.num - 1) * options.page.size;
+  const rows = await unlimitedQuery
+    .limit(options.page.size)
+    .offset(offset)
     .execute();
 
-  return personSchema.array().parse(
+  const persons = personSchema.array().parse(
     rows.map((row) => ({
       type: "mp",
       id: row.id,
@@ -65,6 +85,18 @@ export async function getPersons(): Promise<Array<Person>> {
       email: row.email,
     })),
   );
+
+  const total = BigInt(count.count);
+  const hasPrevious = options.page.num > 1;
+  const hasNext = offset + options.page.size < total;
+
+  return {
+    page: options.page.num,
+    total,
+    hasPrevious,
+    hasNext,
+    data: persons,
+  };
 }
 
 export async function getPerson(

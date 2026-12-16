@@ -25,6 +25,7 @@ const log = createLogger("main");
 const app = new Hono();
 
 app.onError((err, c) => {
+  console.error(err);
   if (err instanceof HTTPException) {
     return err.getResponse();
   }

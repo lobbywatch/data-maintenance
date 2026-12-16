@@ -66,6 +66,8 @@ const messageKeys = [
   "createFeedbackRequest_sendToActiveUser_buttonText",
   "feedbackForm_globalComment_header",
   "feedbackForm_noKnownInterests_text",
+  "paginator_previous_label",
+  "paginator_next_label",
 ] as const;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -153,6 +155,9 @@ const messagesDe: Array<[MessageKey, string]> = [
   ],
   ["feedbackForm_globalComment_header", "Allgemeiner Kommentar"],
   ["feedbackForm_noKnownInterests_text", "Keine erfasst oder bekannt"],
+
+  ["paginator_previous_label", "Vorherige Seite"],
+  ["paginator_next_label", "Nächste Seite"],
 ];
 
 const messagesFr: Array<[MessageKey, string]> = [

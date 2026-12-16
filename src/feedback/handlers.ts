@@ -14,25 +14,44 @@ import { FeedbackCompleted } from "./templates/feedbackCompleted.ts";
 import { FeedbackForm } from "./templates/feedbackForm.tsx";
 import { FeedbackRequestList } from "./templates/feedbackRequestList.tsx";
 import { FeedbackView } from "./templates/feedbackView.tsx";
-import { getPersons, getInterests, getPerson } from "../lwdata/index.ts";
+import { getActivePersons, getInterests, getPerson } from "../lwdata/index.ts";
 import { Layout } from "../templates/layout.tsx";
 import { LoggedInLayout } from "../templates/loggedInLayout.tsx";
 import { Hono } from "hono";
 import { defineHandler } from "hono/handler";
 import z from "zod";
 import { getLanguage } from "../i18n.ts";
-import { isCompleted, isFailed, isNew, isPartial, isSent } from "./schema.ts";
+import {
+  isCompleted,
+  isFailed,
+  isNew,
+  isPartial,
+  isSent,
+  stringToNumber,
+} from "./schema.ts";
 import { formDataToRecord } from "../handlerUtils.ts";
 import { currentUser, needsAuth } from "../auth.ts";
 import { config } from "../config.ts";
+import { html } from "hono/html";
 
 const app = new Hono();
 export const feedbackHandlers = app;
 
 app.get(
   "/request",
-  defineHandler(needsAuth(), async function (c) {
-    const mps = await getPersons();
+  defineHandler({
+    query: z.strictObject({
+      orderBy: z.string().default("autorisiert_datum"),
+      order: z.enum(["asc", "desc"]).default("asc"),
+      page: stringToNumber.default(1),
+      pageSize: stringToNumber.default(30),
+    }),
+  })(needsAuth(), async function (c, { query }) {
+    const mps = await getActivePersons({
+      // @ts-expect-error FIXME
+      orderBy: { name: query.orderBy, order: query.order },
+      page: { size: query.pageSize, num: query.page },
+    });
     return c.render(
       LoggedInLayout({
         language: getLanguage(c),
@@ -40,6 +59,7 @@ app.get(
           mps,
           action: `/${c.get("language")}/feedback/createRequests`,
           feedbackRecipient: config().feedback_recipient,
+          url: new URL(c.req.url),
         }),
       }),
     );
@@ -69,7 +89,6 @@ app.get(
       return c.notFound();
     }
 
-    // happy to make this less contrived but early-returning does not narrow the type in this case, because of the container?
     if (isCompleted(feedbackRequest)) {
       return c.render(
         Layout({
@@ -93,6 +112,8 @@ app.get(
         }),
       );
     }
+
+    // happy to make this less contrived but early-returning does not narrow the type in this case. because of the generic container?
     throw new Error("programmer error");
   }),
 );
@@ -106,21 +127,38 @@ app.get(
       if (!feedbackRequest) {
         return c.notFound();
       }
-      const person = await getPerson(
-        feedbackRequest.data.personId,
-        feedbackRequest.data.personType,
-      );
-      const interests = await getInterests(feedbackRequest.data.personId);
-      return c.render(
-        LoggedInLayout({
-          language: getLanguage(c),
-          children: FeedbackView({
-            request: feedbackRequest,
-            interests,
-            person,
+      if (isNew(feedbackRequest) || isFailed(feedbackRequest)) {
+        return c.render(
+          LoggedInLayout({
+            language: getLanguage(c),
+            // TODO
+            children: html`<p>failed or new request</p>`,
           }),
-        }),
-      );
+        );
+      } else if (
+        isSent(feedbackRequest) ||
+        isPartial(feedbackRequest) ||
+        isCompleted(feedbackRequest)
+      ) {
+        const person = await getPerson(
+          feedbackRequest.data.personId,
+          feedbackRequest.data.personType,
+        );
+        const interests = await getInterests(feedbackRequest.data.personId);
+        return c.render(
+          LoggedInLayout({
+            language: getLanguage(c),
+            children: FeedbackView({
+              request: feedbackRequest,
+              interests,
+              person,
+            }),
+          }),
+        );
+      }
+
+      // happy to make this less contrived but early-returning does not narrow the type in this case. because of the generic container?
+      throw new Error("programmer error");
     },
   ),
 );

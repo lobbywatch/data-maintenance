@@ -4,17 +4,21 @@ import type { Person } from "../../lwdata/schema.ts";
 import { Fragment } from "hono/jsx/jsx-runtime";
 import { dateTimeFormat } from "../../datetime.ts";
 import type { Config } from "../../config.ts";
+import type { Paginated } from "../../lwdata/index.ts";
+import { Paginator } from "../../templates/Paginator.tsx";
 
 type Props = {
   action: string;
-  mps: Array<Person>;
+  mps: Paginated<Array<Person>>;
   feedbackRecipient: Config["feedback_recipient"];
+  url: URL;
 };
 
 export function CreateFeedbackRequests({
   action,
   mps,
   feedbackRecipient,
+  url,
 }: Props) {
   const style = css`
     .scroll-follower {
@@ -37,7 +41,7 @@ export function CreateFeedbackRequests({
             </tr>
           </thead>
           <tbody>
-            {mps.map((mp) => (
+            {mps.data.map((mp) => (
               <tr>
                 <td>{mp.firstName}</td>
                 <td>{mp.lastName}</td>
@@ -59,6 +63,7 @@ export function CreateFeedbackRequests({
             : t("createFeedbackRequest_sendToActiveUser_buttonText")}
         </button>
       </form>
+      <Paginator url={url} paginated={mps} />
     </Fragment>
   );
 }
