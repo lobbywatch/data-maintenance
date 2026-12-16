@@ -73,7 +73,9 @@ app.post(
     const feedbackRequests = await createFeedbackRequests(
       formDataToRecord(await c.req.formData()),
     );
-    await sendFeedbackRequests(user, feedbackRequests);
+    // FIXME
+    const deadline = new Date("2027-06-30T17:00:00");
+    await sendFeedbackRequests(user, deadline, feedbackRequests);
     return c.redirect(`/${c.get("language")}/feedback`);
   }),
 );

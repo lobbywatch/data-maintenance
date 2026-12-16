@@ -157,9 +157,8 @@ describe("sendFeedbackRequests", async () => {
       getFeedbackRequests,
     } = await import(`./index.ts?${tc.name}`);
 
-    const mail = {
-      recipient: "rcpt@mail.org",
-      sender: "sender@mail.org",
+    const user = {
+      email: "user@user.ch",
     };
 
     await createFeedbackRequests({
@@ -167,8 +166,9 @@ describe("sendFeedbackRequests", async () => {
       type_20: "mp",
       type_49: "mp",
     });
+    const deadline = new Date();
     const requests = await getFeedbackRequests();
-    await sendFeedbackRequests(mail, requests);
+    await sendFeedbackRequests(user, deadline, requests);
     const updatedRequests = await getFeedbackRequests();
 
     assert.partialDeepStrictEqual(updatedRequests, [
@@ -205,9 +205,8 @@ describe("sendFeedbackRequests", async () => {
     const { saveFeedback, sendFeedbackRequests, getFeedbackRequests } =
       await import(`./index.ts?${tc.name}`);
 
-    const mail = {
-      recipient: "rcpt@mail.org",
-      sender: "sender@mail.org",
+    const user = {
+      email: "user@user.ch",
     };
 
     const requestId = generateRequestId();
@@ -223,8 +222,9 @@ describe("sendFeedbackRequests", async () => {
       },
       "TODO",
     );
+    const deadline = new Date();
     const requests = await getFeedbackRequests();
-    await sendFeedbackRequests(mail, requests);
+    await sendFeedbackRequests(user, deadline, requests);
     const updatedRequests = await getFeedbackRequests();
 
     assert.equal((mockMailer.send as Mock<Mailer["send"]>).mock.callCount(), 0);

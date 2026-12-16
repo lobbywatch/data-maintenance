@@ -23,7 +23,8 @@ import { withMailer } from "./mail.ts";
 import type { Interest, Person } from "../lwdata/schema.ts";
 import { createLogger } from "../log.ts";
 import { type User } from "../auth.ts";
-
+import { MessageFormat } from "messageformat";
+import { DraftFunctions } from "messageformat/functions";
 const persister: FeedbackPersister = new InMemoryPersister();
 
 const log = createLogger("feedback");
@@ -34,9 +35,23 @@ const TEMPLATES: Record<
   mp: {
     de: {
       subject: "Bitte ausfüllen",
-      body: "Guten Tag,\n\nWir möchten Sie bitten, zu folgenden Interessenbindungen Stellung zu nehmen:\n\n#LINK#\n\nFreundliche Grüsse",
+      body: `Guten Tag {$name}
+
+Lobbywatch recherchiert und dokumentiert die Interessenbindungen der Mitglieder des Schweizer Parlaments und macht diese öffentlich zugänglich.
+
+Wir bitten Sie, Ihre aktuell erfassten Interessenbindungen unter folgendem Link zu überprüfen und gegebenenfalls zu ergänzen:
+
+<a href="{$link}">Interessenbindungen überprüfen</a>
+
+Darüber hinaus würden wir uns freuen, wenn Sie mit der freiwilligen Offenlegung Ihrer Mandatsentschädigungen einen Beitrag zu mehr Transparenz in der Schweizer Politik leisten.
+
+Wir freuen uns über Ihre Rückmeldung bis zum {$deadline :date} und stehen Ihnen bei Fragen gerne zur Verfügung.
+
+Besten Dank für Ihre Unterstützung.
+
+Freundliche Grüsse`,
     },
-    fr: { subject: "Bonjour", body: "Bonjour\n\n#LINK#" },
+    fr: { subject: "Bonjour", body: "Bonjour\n\n{$link}" },
   },
   lobbyist: {
     de: {
@@ -86,6 +101,7 @@ export function generateRequestId(): string {
 
 export async function sendFeedbackRequests(
   currentUser: User,
+  deadline: Date,
   feedbackRequests: Array<Versioned<FeedbackRequest>>,
 ): Promise<void> {
   if (
@@ -110,7 +126,15 @@ export async function sendFeedbackRequests(
         feedbackRequest.data.personType,
       );
       const template = TEMPLATES[person.type][person.contactLanguage];
-      const text = template.body.replace("#LINK#", secretLink.href);
+
+      const text = new MessageFormat(["de-CH"], template.body, {
+        functions: DraftFunctions,
+      }).format({
+        link: secretLink,
+        deadline,
+        name: `${person.firstName} ${person.lastName}`,
+      });
+
       const result = await sendMail({
         to: getRecipient(person, currentUser),
         from: config().smtp_user,
