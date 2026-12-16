@@ -1,5 +1,6 @@
 import { getContext } from "hono/context-storage";
 import { MessageFormat } from "messageformat";
+import { DraftFunctions } from "messageformat/functions";
 import z from "zod";
 import { createLogger } from "./log.ts";
 import type { Context } from "hono";
@@ -207,7 +208,10 @@ const translations = new Map<SupportedLocale, Map<MessageKey, string>>([
 ]);
 
 function prepareMessageFormats() {
-  const mfs = new Map<SupportedLocale, Map<MessageKey, MessageFormat>>();
+  const mfs = new Map<
+    SupportedLocale,
+    Map<MessageKey, MessageFormat<"number" | "datetime">>
+  >();
   for (const [lang, messages] of translations) {
     for (const [key, message] of messages) {
       if (!message) {
@@ -219,7 +223,12 @@ function prepareMessageFormats() {
         mfs.set(lang, new Map<MessageKey, MessageFormat>());
       }
       // @ts-expect-error ts still thinks the key might not exist
-      mfs.get(lang).set(key, new MessageFormat([lang], message));
+      mfs
+        .get(lang)
+        .set(
+          key,
+          new MessageFormat([lang], message, { functions: DraftFunctions }),
+        );
     }
   }
   return mfs;
