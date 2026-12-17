@@ -24,10 +24,7 @@ export class InMemoryPersister implements FeedbackPersister {
     request: FeedbackRequest,
     version: Version,
   ): Promise<Versioned<FeedbackRequest>> {
-    if (
-      request.state === "new" &&
-      this.FEEDBACK_REQUESTS.has(request.requestId)
-    ) {
+    if (request.state === "new" && this.FEEDBACK_REQUESTS.has(request.id)) {
       throw new Error("request already saved");
     } else if (request.state === "new") {
       return this.#save(request, version);
@@ -45,7 +42,7 @@ export class InMemoryPersister implements FeedbackPersister {
       version: version,
       data: feedbackRequestSchema.parse(request),
     };
-    this.FEEDBACK_REQUESTS.set(request.requestId, versionedRequest);
+    this.FEEDBACK_REQUESTS.set(request.id, versionedRequest);
     return versionedRequest;
   }
 

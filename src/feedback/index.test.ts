@@ -209,13 +209,13 @@ describe("sendFeedbackRequests", async () => {
       email: "user@user.ch",
     };
 
-    const requestId = generateRequestId();
+    const id = generateRequestId();
     await saveFeedback(
       {
         state: "sent",
         personId: 23,
         personType: "lobbyist",
-        requestId,
+        id,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         sentAt: new Date().toISOString(),
@@ -230,7 +230,7 @@ describe("sendFeedbackRequests", async () => {
     assert.equal((mockMailer.send as Mock<Mailer["send"]>).mock.callCount(), 0);
     assert.partialDeepStrictEqual(updatedRequests, [
       {
-        data: { state: "sent", personId: 23, requestId },
+        data: { state: "sent", personId: 23, id },
         version: "TODO",
       },
     ] satisfies Array<Versioned<Partial<FeedbackRequest>>>);
@@ -246,11 +246,11 @@ describe("savePartialFeedback", async () => {
       comment_14155: "",
       comment_15628: "",
     };
-    const requestId = generateRequestId();
+    const id = generateRequestId();
     const request: FeedbackRequest = {
       state: "sent",
       personId: 123,
-      requestId,
+      id,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       personType: "mp",
@@ -259,10 +259,10 @@ describe("savePartialFeedback", async () => {
 
     await savePartialFeedback({ data: request, version: "TODO" }, body);
 
-    const updatedRequest = await getFeedbackRequest(requestId);
+    const updatedRequest = await getFeedbackRequest(id);
     assert.partialDeepStrictEqual(updatedRequest, {
       data: {
-        requestId,
+        id: id,
         state: "partial",
         form: {
           comment: "",
@@ -284,11 +284,11 @@ describe("saveCompleteFeedback", async () => {
       comment_15628: "some stuff",
       comment_global: "go away",
     };
-    const requestId = generateRequestId();
+    const id = generateRequestId();
     const request: FeedbackRequest = {
       state: "sent",
       personId: 123,
-      requestId,
+      id: id,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       personType: "mp",
@@ -297,10 +297,10 @@ describe("saveCompleteFeedback", async () => {
 
     await saveCompleteFeedback({ data: request, version: "TODO" }, body);
 
-    const updatedRequest = await getFeedbackRequest(requestId);
+    const updatedRequest = await getFeedbackRequest(id);
     assert.partialDeepStrictEqual(updatedRequest, {
       data: {
-        requestId,
+        id: id,
         state: "completed",
         form: {
           comment: "go away",

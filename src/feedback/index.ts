@@ -66,11 +66,11 @@ Freundliche Grüsse`,
 };
 
 export function createSecretLink(request: FeedbackRequest): URL {
-  return new URL(`/de/feedback/${request.requestId}/form`, config().base_url);
+  return new URL(`/de/feedback/${request.id}/form`, config().base_url);
 }
 
 export function createViewLink(request: FeedbackRequest): URL {
-  return new URL(`/de/feedback/${request.requestId}/view`, config().base_url);
+  return new URL(`/de/feedback/${request.id}/view`, config().base_url);
 }
 
 export async function createFeedbackRequests(
@@ -82,7 +82,7 @@ export async function createFeedbackRequests(
       async (person) => {
         const data: FeedbackRequest = {
           state: "new",
-          requestId: generateRequestId(),
+          id: generateRequestId(),
           personId: person.id,
           personType: person.type,
           createdAt: new Date().toISOString(),
@@ -110,7 +110,7 @@ export async function sendFeedbackRequests(
   ) {
     log.warn("aborted sending feedback requests", {
       feedbackRequests: feedbackRequests.map((request) => ({
-        requestId: request.data.requestId,
+        id: request.data.id,
         version: request.version,
         state: request.data.state,
       })),
@@ -207,9 +207,9 @@ export async function saveCompleteFeedback(
 }
 
 export async function getFeedbackRequest(
-  requestId: string,
+  id: string,
 ): Promise<Versioned<FeedbackRequest> | undefined> {
-  return persister.get(requestId);
+  return persister.get(id);
 }
 
 export async function getFeedbackRequests(): Promise<
