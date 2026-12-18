@@ -2,10 +2,8 @@ import { Readable } from "node:stream";
 import {
   createFeedbackRequests,
   sendFeedbackRequests,
-  getFeedbackRequest,
   savePartialFeedback,
   saveCompleteFeedback,
-  getFeedbackRequests,
   createViewLink,
 } from "./index.ts";
 import { CreateFeedbackRequests } from "./templates/createFeedbackRequests.tsx";
@@ -33,6 +31,7 @@ import { formDataToRecord } from "../handlerUtils.ts";
 import { currentUser, needsAuth } from "../auth.ts";
 import { config } from "../config.ts";
 import { html } from "hono/html";
+import { getFeedbackRequest, getFeedbackRequests } from "./persistence.ts";
 
 const app = new Hono();
 export const feedbackHandlers = app;

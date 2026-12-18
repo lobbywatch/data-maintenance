@@ -8,15 +8,17 @@ import { ZodError } from "zod";
 
 describe("feedbackFormDataSchema", () => {
   const testCases = [
-    { formData: {} },
+    { formData: { version: "1" } },
     {
       formData: {
+        version: "10",
         response_14870: "ok",
         comment_14870: "",
         comment_14155: "",
         comment_15628: "",
         comment_7957: "",
         comment_2527: "",
+        comment_global: "some comment",
       },
     },
   ];

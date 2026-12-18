@@ -18,8 +18,10 @@ import { createLogger } from "./log.ts";
 import { currentUser, logout, needsAuth, setupAuth } from "./auth.ts";
 import { compress } from "hono/compress";
 import { parseConfig } from "./config.ts";
+import { createPersister } from "./feedback/persistence.ts";
 
 parseConfig();
+createPersister();
 
 const log = createLogger("main");
 const app = new Hono();

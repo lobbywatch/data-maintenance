@@ -11,10 +11,17 @@ export const feedbackFormDataFieldNameSchema = z.templateLiteral([
 const responseSchema = z.enum(["ok", "wrong"]);
 export type FeedbackResponse = z.infer<typeof responseSchema>;
 
-export const feedbackFormDataSchema = z.record(
-  feedbackFormDataFieldNameSchema.or(z.literal("comment_global")),
-  z.union([responseSchema, z.string()]),
-);
+export const feedbackFormDataSchema = z
+  .record(
+    feedbackFormDataFieldNameSchema,
+    z.union([responseSchema, z.string()]),
+  )
+  .and(
+    z.strictObject({
+      comment_global: z.string().optional(),
+      version: z.string(),
+    }),
+  );
 
 export function preprocessFormData(
   parsedBody: z.infer<typeof feedbackFormDataSchema>,
@@ -194,7 +201,7 @@ const partialFeedbackRequestSchema = z.strictObject({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   sentAt: z.iso.datetime(),
-  form: partialFeedbackSchema,
+  formData: partialFeedbackSchema,
 });
 export type PartialFeedbackRequest = z.infer<
   typeof partialFeedbackRequestSchema
@@ -213,7 +220,7 @@ const completedFeedbackRequestSchema = z.strictObject({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   sentAt: z.iso.datetime(),
-  form: completeFeedbackSchema,
+  formData: completeFeedbackSchema,
 });
 export type CompletedFeedbackRequest = z.infer<
   typeof completedFeedbackRequestSchema

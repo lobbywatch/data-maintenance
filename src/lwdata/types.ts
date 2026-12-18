@@ -1,11 +1,31 @@
 import type { Generated, Insertable, Selectable, Updateable } from "kysely";
 import type { Interest } from "./schema.ts";
+import type {
+  CompleteFeedback,
+  FeedbackRequest,
+  PartialFeedback,
+} from "../feedback/schema.ts";
 
 export interface Database {
   parlamentarier: PersonTable;
   organisation: OrganisationTable;
   interessenbindung: InterestTable;
   interessenbindung_jahr: InterestYearlyTable;
+  feedback_requests: FeedbackRequestTable;
+}
+
+export interface FeedbackRequestTable {
+  id: Buffer;
+  personId: FeedbackRequest["personId"];
+  personType: FeedbackRequest["personType"];
+  state: FeedbackRequest["state"];
+  formData?: PartialFeedback | CompleteFeedback;
+  version: number;
+  createdAt: Date;
+  updatedAt?: Date;
+  sentAt?: Date;
+  failedAt?: Date;
+  message?: string;
 }
 
 export interface PersonTable {

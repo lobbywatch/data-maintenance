@@ -11,12 +11,7 @@ import {
   type FeedbackResponse,
   type PartialFeedback,
 } from "./schema.ts";
-import {
-  InMemoryPersister,
-  type FeedbackPersister,
-  type Version,
-  type Versioned,
-} from "./persistence.ts";
+import { saveFeedback, type Versioned } from "./persistence.ts";
 import { Readable } from "node:stream";
 import { getPerson } from "../lwdata/index.ts";
 import { withMailer } from "./mail.ts";
@@ -25,7 +20,6 @@ import { createLogger } from "../log.ts";
 import { type User } from "../auth.ts";
 import { MessageFormat } from "messageformat";
 import { DraftFunctions } from "messageformat/functions";
-const persister: FeedbackPersister = new InMemoryPersister();
 
 const log = createLogger("feedback");
 const TEMPLATES: Record<
@@ -87,7 +81,7 @@ export async function createFeedbackRequests(
           personType: person.type,
           createdAt: new Date().toISOString(),
         };
-        return persister.save(data, "*");
+        return saveFeedback(data, null);
       },
       { concurrency: 1 },
     )
@@ -151,7 +145,7 @@ export async function sendFeedbackRequests(
           sentAt: ts,
           updatedAt: ts,
         };
-        await persister.save(updatedFeedbackRequest, feedbackRequest.version);
+        await saveFeedback(updatedFeedbackRequest, feedbackRequest.version);
       } else {
         const updatedFeedbackRequest: FeedbackRequest = {
           ...feedbackRequest.data,
@@ -160,7 +154,7 @@ export async function sendFeedbackRequests(
           failedAt: ts,
           message: result.response,
         };
-        await persister.save(updatedFeedbackRequest, feedbackRequest.version);
+        await saveFeedback(updatedFeedbackRequest, feedbackRequest.version);
       }
     }
   });
@@ -181,9 +175,9 @@ export async function savePartialFeedback(
     ...feedbackRequest.data,
     state: "partial",
     updatedAt: new Date().toISOString(),
-    form: feedback,
+    formData: feedback.data,
   };
-  await saveFeedback(updatedRequest, feedbackRequest.version);
+  await saveFeedback(updatedRequest, feedback.version);
 }
 
 export async function saveCompleteFeedback(
@@ -201,48 +195,35 @@ export async function saveCompleteFeedback(
     ...feedbackRequest.data,
     state: "completed",
     updatedAt: new Date().toISOString(),
-    form: feedback,
+    formData: feedback.data,
   };
-  await saveFeedback(updatedRequest, feedbackRequest.version);
+  await saveFeedback(updatedRequest, feedback.version);
 }
 
-export async function getFeedbackRequest(
-  id: string,
-): Promise<Versioned<FeedbackRequest> | undefined> {
-  return persister.get(id);
-}
-
-export async function getFeedbackRequests(): Promise<
-  Array<Versioned<FeedbackRequest>>
-> {
-  return persister.getAll();
-}
-
-export function parseCompleteFeedback(body: unknown): CompleteFeedback {
+export function parseCompleteFeedback(
+  body: unknown,
+): Versioned<CompleteFeedback> {
   const parsedBody = feedbackFormDataSchema.parse(body);
-  return completeFeedbackSchema.parse({
-    comment: parsedBody.comment_global ?? "",
-    interests: preprocessFormData(parsedBody),
-  });
+  return {
+    version: parsedBody.version === "" ? null : parsedBody.version,
+    data: completeFeedbackSchema.parse({
+      comment: parsedBody.comment_global ?? "",
+      interests: preprocessFormData(parsedBody),
+    }),
+  };
 }
 
-export function parsePartialFeedback(body: unknown): PartialFeedback {
+export function parsePartialFeedback(
+  body: unknown,
+): Versioned<PartialFeedback> {
   const parsedBody = feedbackFormDataSchema.parse(body);
-  return partialFeedbackSchema.parse({
-    comment: parsedBody.comment_global ?? "",
-    interests: preprocessFormData(parsedBody),
-  });
-}
-
-export async function saveFeedback(
-  request: FeedbackRequest,
-  version: Version,
-): Promise<Versioned<FeedbackRequest>> {
-  return persister.save(request, version);
-}
-
-export async function clearFeedbackRequests(): Promise<void> {
-  persister.clear();
+  return {
+    version: parsedBody.version === "" ? null : parsedBody.version,
+    data: partialFeedbackSchema.parse({
+      comment: parsedBody.comment_global ?? "",
+      interests: preprocessFormData(parsedBody),
+    }),
+  };
 }
 
 export function getSavedResponse(
@@ -256,7 +237,9 @@ export function getSavedResponse(
   ) {
     return { response: undefined };
   }
-  return request.data.form.interests?.[interest.id] ?? { response: undefined };
+  return (
+    request.data.formData.interests?.[interest.id] ?? { response: undefined }
+  );
 }
 
 export function getRecipient(person: Person, currentUser: { email: string }) {
