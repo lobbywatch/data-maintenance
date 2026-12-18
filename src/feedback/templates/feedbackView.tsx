@@ -11,25 +11,6 @@ import type { Versioned } from "../persistence.ts";
 import { t } from "../../i18n.ts";
 import { getSavedResponse } from "../index.ts";
 
-const feedbackViewStyle = (
-  <Style>
-    {css`
-      table {
-        width: 100%;
-      }
-      tr:has(td.ok) {
-        background-color: #93ce7c;
-      }
-      tr:has(td.wrong) {
-        background-color: #ff8989;
-      }
-      th.limited {
-        max-width: 5%;
-      }
-    `}
-  </Style>
-);
-
 type Props = {
   interests: { mandates: Array<Interest>; memberships: Array<Interest> };
   request: Versioned<
@@ -41,7 +22,7 @@ type Props = {
 export function FeedbackView({ interests, request, person }: Props) {
   return (
     <Fragment>
-      <head>{feedbackViewStyle}</head>
+      <head>{tableStyle}</head>
       <h1>{t("feedbackView_header_text", person)}</h1>
       <h2>{t("feedback_mandates_sectionTitle")}</h2>
       <Table interests={interests.mandates} request={request} />
@@ -55,6 +36,74 @@ export function FeedbackView({ interests, request, person }: Props) {
   );
 }
 
+export const commonTableStyle = css`
+  table {
+    width: 100%;
+  }
+
+  thead tr {
+    position: sticky;
+    top: 0;
+    background: var(--bg-color);
+  }
+
+  th.kind {
+    width: 12%;
+  }
+
+  th.function {
+    width: 12%;
+  }
+
+  th.legalForm {
+    width: 6%;
+  }
+
+  tbody tr:nth-of-type(odd) {
+    background: var(--zebra-color);
+  }
+
+  td:nth-of-type(1) {
+    padding-inline-start: var(--s1);
+  }
+
+  td,
+  th {
+    hyphens: auto;
+    text-wrap: balance;
+  }
+`;
+
+const tableStyle = (
+  <Style>
+    {css`
+      ${commonTableStyle}
+      th.response {
+        width: 6%;
+      }
+      th.comment {
+        width: 10%;
+      }
+      tr:has(td.ok) {
+        border-left: thick solid var(--lw-success-color);
+        border-right: thick solid var(--lw-success-color);
+      }
+      tr:has(td.wrong) {
+        border-left: thick solid var(--lw-problem-color);
+        border-right: thick solid var(--lw-problem-color);
+      }
+      td.ok {
+        background-color: var(--lw-success-color);
+        text-align: center;
+      }
+      td.wrong {
+        background-color: var(--lw-problem-color);
+        text-align: center;
+      }
+    `}
+  </Style>
+);
+
 type TableProps = {
   interests: Array<Interest>;
   request: Versioned<FeedbackRequest>;
@@ -66,36 +115,42 @@ function Table({ interests, request }: TableProps) {
   }
 
   return (
-    <table>
-      <thead>
-        <tr>
-          {InterestTableCommonHeaderColumns()}
-          <th>{t("feedbackView_tableHeader_response")}</th>
-          <th>{t("feedbackView_tableHeader_comment")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {interests.map((interest) => (
+    <Fragment>
+      <head>{tableStyle}</head>
+      <table>
+        <thead>
           <tr>
-            {InterestTableCommonColumns(interest)}
-            <td class={getSavedResponse(request, interest).response}>
-              {getSavedResponse(request, interest).response}
-            </td>
-            <td>{getSavedResponse(request, interest).comment}</td>
+            {InterestTableCommonHeaderColumns()}
+            <th class="response">{t("feedbackView_tableHeader_response")}</th>
+            <th class="comment">{t("feedbackView_tableHeader_comment")}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {interests.map((interest) => {
+            const saved = getSavedResponse(request, interest);
+            return (
+              <tr>
+                {InterestTableCommonColumns(interest)}
+                <td class={saved.response}>
+                  {saved.response && t(`feedback_response_${saved.response}`)}
+                </td>
+                <td>{saved.comment}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </Fragment>
   );
 }
 
 export function InterestTableCommonHeaderColumns() {
   return (
     <Fragment>
-      <th class="limited">{t("feedbackView_tableHeader_kind")}</th>
-      <th class="limited">{t("feedbackView_tableHeader_function")}</th>
+      <th class="kind">{t("feedbackView_tableHeader_kind")}</th>
+      <th class="function">{t("feedbackView_tableHeader_function")}</th>
       <th>{t("feedbackView_tableHeader_organisationName")}</th>
-      <th class="limited">
+      <th class="legalForm">
         {t("feedbackView_tableHeader_organisationLegalForm")}
       </th>
       <th>{t("feedbackView_tableHeader_compensation")}</th>

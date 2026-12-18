@@ -69,6 +69,8 @@ const messageKeys = [
   "feedbackForm_noKnownInterests_text",
   "paginator_previous_label",
   "paginator_next_label",
+  "feedback_response_ok",
+  "feedback_response_wrong",
 ] as const;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -85,13 +87,16 @@ const messagesDe: Array<[MessageKey, string]> = [
   ["tableHeader_firstName", "Vorname"],
   ["navTitle_feedback", "Rückmeldungen"],
   ["navTitle_logout", "Ausloggen"],
-  ["feedbackForm_header_text", "Ihre Interessenbindungen"],
+  [
+    "feedbackForm_header_text",
+    "Interessenbindungen von {$firstName} {$lastName}",
+  ],
   ["feedbackForm_tableHeader_kind", "Art"],
   ["feedbackForm_tableHeader_function", "Funktion"],
   ["feedbackForm_tableHeader_organisationName", "Organisation"],
   ["feedbackForm_tableHeader_organisationLegalForm", "Rechtsform"],
   ["feedbackForm_response_legend", "Ihre Rückmeldung"],
-  ["feedbackForm_responseLabel_ok", "Stimmt"],
+  ["feedbackForm_responseLabel_ok", "Richtig"],
   ["feedbackForm_responseLabel_wrong", "Falsch"],
   ["feedbackForm_responseLabel_comment", "Kommentar"],
   ["feedbackForm_completeButton_label", "Rückmeldung absenden"],
@@ -102,7 +107,7 @@ const messagesDe: Array<[MessageKey, string]> = [
   ["feedbackView_tableHeader_kind", "Art"],
   ["feedbackView_tableHeader_function", "Funktion"],
   ["feedbackView_tableHeader_organisationName", "Organisation"],
-  ["feedbackView_tableHeader_organisationLegalForm", "Rechtsform"],
+  ["feedbackView_tableHeader_organisationLegalForm", "Rechts\u00ADform"],
   ["feedbackView_tableHeader_compensation", "Vergütung"],
   ["feedbackView_tableHeader_compensationDescription", "Beschreibung"],
   ["feedbackView_tableHeader_form", "Rückmeldung"],
@@ -159,6 +164,8 @@ const messagesDe: Array<[MessageKey, string]> = [
 
   ["paginator_previous_label", "Vorherige Seite"],
   ["paginator_next_label", "Nächste Seite"],
+  ["feedback_response_ok", "Richtig"],
+  ["feedback_response_wrong", "Falsch"],
 ];
 
 const messagesFr: Array<[MessageKey, string]> = [

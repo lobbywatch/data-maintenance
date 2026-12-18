@@ -1,7 +1,7 @@
 import { css, Style } from "hono/css";
 import { Fragment } from "hono/jsx/jsx-runtime";
 import { t } from "../../i18n.ts";
-import type { Interest } from "../../lwdata/schema.ts";
+import type { Interest, Person } from "../../lwdata/schema.ts";
 import {
   type PartialFeedbackRequest,
   type SentFeedbackRequest,
@@ -9,6 +9,7 @@ import {
 import type { Versioned } from "../persistence.ts";
 import { getSavedResponse } from "../index.ts";
 import {
+  commonTableStyle,
   InterestTableCommonColumns,
   InterestTableCommonHeaderColumns,
 } from "./feedbackView.tsx";
@@ -16,33 +17,15 @@ import {
 const style = (
   <Style>
     {css`
-      table {
-        width: 100%;
-      }
-
-      fieldset {
+      td.form {
         display: flex;
         flex-flow: row wrap;
         gap: var(--s1);
       }
 
-      tbody tr:nth-of-type(odd) {
-        background: var(--zebra-color);
-      }
-
       form {
         height: 90dvh;
         overflow: auto;
-      }
-
-      thead tr {
-        position: sticky;
-        top: 0;
-        background: var(--bg-color);
-      }
-
-      th.limited {
-        max-width: 5%;
       }
 
       .formcontrol:not([hidden]) {
@@ -66,6 +49,7 @@ type Props = {
   completeAction: string;
   saveAction: string;
   request: Versioned<SentFeedbackRequest | PartialFeedbackRequest>;
+  person: Person;
 };
 
 export function FeedbackForm({
@@ -73,6 +57,7 @@ export function FeedbackForm({
   completeAction,
   saveAction,
   request,
+  person,
 }: Props) {
   return (
     <Fragment>
@@ -80,7 +65,12 @@ export function FeedbackForm({
         {style}
         <script src="/ui/form.js"></script>
       </head>
-      <h1>{t("feedbackForm_header_text")}</h1>
+      <h1>
+        {t("feedbackForm_header_text", {
+          firstName: person.firstName,
+          lastName: person.lastName,
+        })}
+      </h1>
       <form method="post">
         <h2>{t("feedback_mandates_sectionTitle")}</h2>
         <Table interests={interests.mandates} request={request} />
@@ -103,32 +93,40 @@ export function FeedbackForm({
   );
 }
 
-function Table({
-  interests,
-  request,
-}: {
+const tableStyle = (
+  <Style>{css`
+    ${commonTableStyle}
+    th.form {
+      width: 15%;
+    }
+  `}</Style>
+);
+
+type TableProps = {
   interests: Array<Interest>;
   request: Versioned<SentFeedbackRequest | PartialFeedbackRequest>;
-}) {
+};
+
+function Table({ interests, request }: TableProps) {
   if (interests.length === 0) {
     return <p>{t("feedbackForm_noKnownInterests_text")}</p>;
   }
 
   return (
-    <table>
-      <thead>
-        <tr>
-          {InterestTableCommonHeaderColumns()}
-          <th>{t("feedbackView_tableHeader_form")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {interests.map((interest) => (
+    <Fragment>
+      <head>{tableStyle}</head>
+      <table>
+        <thead>
           <tr>
-            {InterestTableCommonColumns(interest)}
-            <td>
-              <fieldset>
-                <legend>{t("feedbackForm_response_legend")}</legend>
+            {InterestTableCommonHeaderColumns()}
+            <th class="form">{t("feedbackView_tableHeader_form")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {interests.map((interest) => (
+            <tr>
+              {InterestTableCommonColumns(interest)}
+              <td class="form">
                 <div class="formcontrol">
                   <input
                     required
@@ -164,7 +162,7 @@ function Table({
                     {t("feedbackForm_responseLabel_comment")}
                   </label>
                   <textarea
-                    cols={40}
+                    cols={25}
                     rows={3}
                     name={`comment_${interest.id}`}
                     id={`comment_${interest.id}`}
@@ -172,11 +170,11 @@ function Table({
                     {getSavedResponse(request, interest).comment}
                   </textarea>
                 </div>
-              </fieldset>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Fragment>
   );
 }

@@ -102,6 +102,10 @@ app.get(
       return c.status(403);
     } else if (isSent(feedbackRequest) || isPartial(feedbackRequest)) {
       const interests = await getInterests(feedbackRequest.data.personId);
+      const person = await getPerson(
+        feedbackRequest.data.personId,
+        feedbackRequest.data.personType,
+      );
       return c.render(
         Layout({
           lang: getLanguage(c),
@@ -110,6 +114,7 @@ app.get(
             interests,
             saveAction: `/${getLanguage(c)}/feedback/${param.requestId}/save`,
             completeAction: `/${getLanguage(c)}/feedback/${param.requestId}/complete`,
+            person,
           }),
         }),
       );

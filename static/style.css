@@ -1,10 +1,11 @@
 :root {
-  --bg-color: #e5e5e5; /* from lobbywatch.ch */
-  --zebra-color: #d3d3d3;
+  --zebra-color: #b3b3b3;
+  --bg-color: #e4e4e4; /* from lobbywatch.ch */
   --brand-color: #7acef4; /* light blue from logo */
   --brand-color-dark: #153770; /* dark blue from lobbywatch.ch */
   --border-radius: 0.5rem;
-
+  --lw-problem-color: #ff8989;
+  --lw-success-color: #93ce7c;
   /* modular scale */
   --ratio: 1.5;
   --s-5: calc(var(--s-4) / var(--ratio));
@@ -53,7 +54,6 @@ tbody tr:nth-of-type(odd) {
 
 td {
   padding-block: var(--s-1);
-  padding-inline: var(--s1);
 }
 
 .content {
@@ -67,7 +67,7 @@ td {
 .wrapper {
   display: grid;
   gap: 20px;
-  grid-template-columns: 1fr 5fr;
+  grid-template-columns: 0.5fr 5fr;
   grid-template-areas:
     "nav content"
     "nav content";
