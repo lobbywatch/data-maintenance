@@ -3,9 +3,7 @@ import {
   createFeedbackRequests,
   parsePartialFeedback,
   parseCompleteFeedback,
-  clearFeedbackRequests,
   savePartialFeedback,
-  getFeedbackRequest,
   saveCompleteFeedback,
   generateRequestId,
   getRecipient,
@@ -15,7 +13,15 @@ import { ZodError } from "zod";
 import { feedbackRequestSchema, type FeedbackRequest } from "./schema.ts";
 import { setConfig } from "../config.ts";
 import { setMailer, type Mailer } from "./mail.ts";
-import type { Versioned } from "./persistence.ts";
+import {
+  clearFeedbackRequests,
+  getFeedbackRequest,
+  getFeedbackRequests,
+  InMemoryPersister,
+  saveFeedback,
+  setPersister,
+  type Versioned,
+} from "./persistence.ts";
 import type { Person } from "../lwdata/schema.ts";
 
 const defaultConfig = {
@@ -40,15 +46,19 @@ describe("parsePartialFeedback", () => {
       response_15628: "wrong",
       comment_15628: "",
       comment_7957: "", // textarea fields always show up, even if empty
+      version: "",
     };
 
     const parsed = parsePartialFeedback(formData);
 
     assert.deepStrictEqual(parsed, {
-      comment: "",
-      interests: {
-        14870: { response: "ok" },
-        15628: { response: "wrong", comment: "" },
+      version: null,
+      data: {
+        comment: "",
+        interests: {
+          14870: { response: "ok" },
+          15628: { response: "wrong", comment: "" },
+        },
       },
     });
   });
@@ -63,22 +73,31 @@ describe("parseCompleteFeedback", () => {
       comment_15628: "haha",
       comment_7957: "", // textarea fields always show up, even if empty
       comment_global: "good stuff",
+      version: "17",
     };
 
     const parsed = parseCompleteFeedback(formData);
 
     assert.deepStrictEqual(parsed, {
-      comment: "good stuff",
-      interests: {
-        14870: { response: "ok" },
-        15628: { response: "wrong", comment: "haha" },
+      version: "17",
+      data: {
+        comment: "good stuff",
+        interests: {
+          14870: { response: "ok" },
+          15628: { response: "wrong", comment: "haha" },
+        },
       },
     });
   });
 
   const invalidFormData = [
     {
+      version: "1",
       response_15628: "wrong",
+      comment_15628: "",
+    },
+    {
+      response_15628: "ok",
       comment_15628: "",
     },
   ];
@@ -106,6 +125,8 @@ describe("createFeedbackRequests", () => {
 
   for (const { formData, expectedResult } of testCases) {
     it(`must create valid feedback requests`, async () => {
+      // FIXME
+      setPersister(new InMemoryPersister());
       const reqs = await createFeedbackRequests(formData);
       assert.partialDeepStrictEqual(
         reqs.map((req) => req.data),
@@ -127,6 +148,7 @@ describe("sendFeedbackRequests", async () => {
   it("must send one mail per request", async (tc) => {
     tc.mock.module("../lwdata/index.ts", {
       exports: {
+        db: tc.mock.fn(),
         getPerson: (id: number) => {
           return Promise.resolve({
             type: "mp",
@@ -151,12 +173,12 @@ describe("sendFeedbackRequests", async () => {
     });
     setConfig(defaultConfig);
 
-    const {
-      sendFeedbackRequests,
-      createFeedbackRequests,
-      getFeedbackRequests,
-    } = await import(`./index.ts?${tc.name}`);
+    const { sendFeedbackRequests, createFeedbackRequests } = await import(
+      `./index.ts?${tc.name}`
+    );
 
+    // FIXME
+    setPersister(new InMemoryPersister());
     const user = {
       email: "user@user.ch",
     };
@@ -174,11 +196,11 @@ describe("sendFeedbackRequests", async () => {
     assert.partialDeepStrictEqual(updatedRequests, [
       {
         data: { state: "sent", personId: 20 },
-        version: "*",
+        version: null,
       },
       {
         data: { state: "sent", personId: 49 },
-        version: "*",
+        version: null,
       },
     ] satisfies Array<Versioned<Partial<FeedbackRequest>>>);
   });
@@ -186,6 +208,7 @@ describe("sendFeedbackRequests", async () => {
   it("must not send mail for states other than new", async (tc) => {
     tc.mock.module("../lwdata/index.ts", {
       exports: {
+        db: tc.mock.fn(),
         getPerson: () => Promise.resolve({ type: "mp", contactLanguage: "de" }),
       },
     });
@@ -202,9 +225,10 @@ describe("sendFeedbackRequests", async () => {
     setMailer(mockMailer);
     setConfig(defaultConfig);
 
-    const { saveFeedback, sendFeedbackRequests, getFeedbackRequests } =
-      await import(`./index.ts?${tc.name}`);
+    const { sendFeedbackRequests } = await import(`./index.ts?${tc.name}`);
 
+    // FIXME
+    setPersister(new InMemoryPersister());
     const user = {
       email: "user@user.ch",
     };
@@ -216,9 +240,9 @@ describe("sendFeedbackRequests", async () => {
         personId: 23,
         personType: "lobbyist",
         id,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        sentAt: new Date().toISOString(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        sentAt: new Date(),
       },
       "TODO",
     );
@@ -240,32 +264,37 @@ describe("sendFeedbackRequests", async () => {
 describe("savePartialFeedback", async () => {
   await it("must update existing request with new responses", async () => {
     const body = {
+      version: "1",
       response_14870: "ok",
       comment_14870: "",
       response_14155: "ok",
       comment_14155: "",
       comment_15628: "",
+      comment_global: "global",
     };
     const id = generateRequestId();
     const request: FeedbackRequest = {
       state: "sent",
       personId: 123,
       id,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
       personType: "mp",
-      sentAt: new Date().toISOString(),
+      sentAt: new Date(),
     };
 
+    // FIXME
+    setPersister(new InMemoryPersister());
     await savePartialFeedback({ data: request, version: "TODO" }, body);
 
     const updatedRequest = await getFeedbackRequest(id);
     assert.partialDeepStrictEqual(updatedRequest, {
+      version: "1",
       data: {
         id: id,
         state: "partial",
-        form: {
-          comment: "",
+        formData: {
+          comment: "global",
           interests: { 14870: { response: "ok" }, 14155: { response: "ok" } },
         },
       },
@@ -276,6 +305,7 @@ describe("savePartialFeedback", async () => {
 describe("saveCompleteFeedback", async () => {
   await it("must update existing request with new responses", async () => {
     const body = {
+      version: "2",
       response_14870: "ok",
       comment_14870: "",
       response_14155: "ok",
@@ -289,20 +319,23 @@ describe("saveCompleteFeedback", async () => {
       state: "sent",
       personId: 123,
       id: id,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
       personType: "mp",
-      sentAt: new Date().toISOString(),
+      sentAt: new Date(),
     };
 
+    // FIXME
+    setPersister(new InMemoryPersister());
     await saveCompleteFeedback({ data: request, version: "TODO" }, body);
 
     const updatedRequest = await getFeedbackRequest(id);
     assert.partialDeepStrictEqual(updatedRequest, {
+      version: "2",
       data: {
         id: id,
         state: "completed",
-        form: {
+        formData: {
           comment: "go away",
           interests: {
             14870: { response: "ok" },

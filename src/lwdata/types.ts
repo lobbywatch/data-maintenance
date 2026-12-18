@@ -1,11 +1,13 @@
 import type { Generated, Insertable, Selectable, Updateable } from "kysely";
 import type { Interest } from "./schema.ts";
+import type { FeedbackRequestTable } from "../feedback/schema.ts";
 
 export interface Database {
   parlamentarier: PersonTable;
   organisation: OrganisationTable;
   interessenbindung: InterestTable;
   interessenbindung_jahr: InterestYearlyTable;
+  feedback_requests: FeedbackRequestTable;
 }
 
 export interface PersonTable {

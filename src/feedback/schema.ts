@@ -11,10 +11,17 @@ export const feedbackFormDataFieldNameSchema = z.templateLiteral([
 const responseSchema = z.enum(["ok", "wrong"]);
 export type FeedbackResponse = z.infer<typeof responseSchema>;
 
-export const feedbackFormDataSchema = z.record(
-  feedbackFormDataFieldNameSchema.or(z.literal("comment_global")),
-  z.union([responseSchema, z.string()]),
-);
+export const feedbackFormDataSchema = z
+  .record(
+    feedbackFormDataFieldNameSchema,
+    z.union([responseSchema, z.string()]),
+  )
+  .and(
+    z.strictObject({
+      comment_global: z.string().optional(),
+      version: z.string(),
+    }),
+  );
 
 export function preprocessFormData(
   parsedBody: z.infer<typeof feedbackFormDataSchema>,
@@ -136,13 +143,21 @@ function hasPersonTypeKeys<T extends Record<string, unknown>>(
   return `type_${id}` in value;
 }
 
+const stateNameSchema = z.enum([
+  "new",
+  "sent",
+  "failed",
+  "partial",
+  "completed",
+]);
 const requestIdSchema = z.string().length(64);
+
 const newFeedbackRequestSchema = z.strictObject({
-  state: z.literal("new"),
+  state: z.literal(stateNameSchema.enum.new),
   personId: z.number(),
   personType: personSchema.shape.type,
   id: requestIdSchema,
-  createdAt: z.iso.datetime(),
+  createdAt: z.date(),
 });
 export type NewFeedbackRequest = z.infer<typeof newFeedbackRequestSchema>;
 
@@ -152,13 +167,13 @@ export function isNew(
   return request.data.state === "new";
 }
 const sentFeedbackRequestSchema = z.strictObject({
-  state: z.literal("sent"),
+  state: z.literal(stateNameSchema.enum.sent),
   personId: z.number(),
   personType: personSchema.shape.type,
   id: requestIdSchema,
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
-  sentAt: z.iso.datetime(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+  sentAt: z.date(),
 });
 export type SentFeedbackRequest = z.infer<typeof sentFeedbackRequestSchema>;
 
@@ -169,13 +184,13 @@ export function isSent(
 }
 
 const failedFeedbackRequestSchema = z.strictObject({
-  state: z.literal("failed"),
+  state: z.literal(stateNameSchema.enum.failed),
   personId: z.number(),
   personType: personSchema.shape.type,
   id: requestIdSchema,
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
-  failedAt: z.iso.datetime(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+  failedAt: z.date(),
   message: z.string(),
 });
 export type FailedFeedbackRequest = z.infer<typeof failedFeedbackRequestSchema>;
@@ -187,14 +202,14 @@ export function isFailed(
 }
 
 const partialFeedbackRequestSchema = z.strictObject({
-  state: z.literal("partial"),
+  state: z.literal(stateNameSchema.enum.partial),
   personId: z.number(),
   personType: personSchema.shape.type,
   id: requestIdSchema,
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
-  sentAt: z.iso.datetime(),
-  form: partialFeedbackSchema,
+  createdAt: z.date(),
+  updatedAt: z.date(),
+  sentAt: z.date(),
+  formData: partialFeedbackSchema,
 });
 export type PartialFeedbackRequest = z.infer<
   typeof partialFeedbackRequestSchema
@@ -206,14 +221,14 @@ export function isPartial(
   return request.data.state === "partial";
 }
 const completedFeedbackRequestSchema = z.strictObject({
-  state: z.literal("completed"),
+  state: z.literal(stateNameSchema.enum.completed),
   personId: z.number(),
   personType: personSchema.shape.type,
   id: requestIdSchema,
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
-  sentAt: z.iso.datetime(),
-  form: completeFeedbackSchema,
+  createdAt: z.date(),
+  updatedAt: z.date(),
+  sentAt: z.date(),
+  formData: completeFeedbackSchema,
 });
 export type CompletedFeedbackRequest = z.infer<
   typeof completedFeedbackRequestSchema
@@ -231,3 +246,112 @@ export const feedbackRequestSchema = z.discriminatedUnion("state", [
   completedFeedbackRequestSchema,
 ]);
 export type FeedbackRequest = z.infer<typeof feedbackRequestSchema>;
+
+const tableSchema = z.strictObject({
+  id: z.instanceof(Buffer).refine((value) => value.length === 32),
+  personId: z.number(),
+  personType: personSchema.shape.type,
+  state: stateNameSchema,
+  formData: partialFeedbackSchema.or(completeFeedbackSchema).nullable(),
+  version: z.number(),
+  createdAt: z.date(),
+  updatedAt: z.date().nullable(),
+  sentAt: z.date().nullable(),
+  failedAt: z.date().nullable(),
+  message: z.string().max(1000).nullable(),
+});
+
+export type FeedbackRequestTable = z.infer<typeof tableSchema>;
+
+export const dbRowToObjCodec = z.codec(
+  tableSchema,
+  z.strictObject({
+    version: z.string().nullable(),
+    data: feedbackRequestSchema,
+  }),
+  {
+    decode(row) {
+      switch (row.state) {
+        case "new":
+          return {
+            version: String(row.version),
+            data: {
+              state: "new",
+              personId: row.personId,
+              personType: row.personType,
+              id: row.id.toString("hex"),
+              createdAt: row.createdAt,
+            } satisfies NewFeedbackRequest,
+          };
+
+        case "sent":
+          return {
+            version: String(row.version),
+            data: {
+              state: "sent",
+              personId: row.personId,
+              personType: row.personType,
+              id: row.id.toString("hex"),
+              createdAt: row.createdAt,
+              updatedAt: row.updatedAt!,
+              sentAt: row.sentAt!,
+            } satisfies SentFeedbackRequest,
+          };
+        case "failed":
+          return {
+            version: String(row.version),
+            data: {
+              state: "failed",
+              personId: row.personId,
+              personType: row.personType,
+              id: row.id.toString("hex"),
+              createdAt: row.createdAt,
+              updatedAt: row.updatedAt!,
+              failedAt: row.sentAt!,
+              message: row.message!,
+            } satisfies FailedFeedbackRequest,
+          };
+        case "partial":
+          return {
+            version: String(row.version),
+            data: {
+              state: "partial",
+              personId: row.personId,
+              personType: row.personType,
+              id: row.id.toString("hex"),
+              createdAt: row.createdAt,
+              updatedAt: row.updatedAt!,
+              sentAt: row.sentAt!,
+              formData: row.formData! as PartialFeedback,
+            } satisfies PartialFeedbackRequest,
+          };
+        case "completed":
+          return {
+            version: String(row.version),
+            data: {
+              state: "completed",
+              personId: row.personId,
+              personType: row.personType,
+              id: row.id.toString("hex"),
+              createdAt: row.createdAt,
+              updatedAt: row.updatedAt!,
+              sentAt: row.sentAt!,
+              formData: row.formData! as CompleteFeedback,
+            } satisfies CompletedFeedbackRequest,
+          };
+      }
+    },
+    encode(obj) {
+      return {
+        version: parseInt(obj.version ?? "1"),
+        message: null,
+        sentAt: null,
+        updatedAt: null,
+        failedAt: null,
+        formData: null,
+        ...obj.data,
+        id: Buffer.from(obj.data.id, "hex"),
+      };
+    },
+  },
+);

@@ -72,13 +72,16 @@ export function FeedbackForm({
         })}
       </h1>
       <form method="post">
+        <input type="hidden" name="version" value={request.version ?? ""} />
         <h2>{t("feedback_mandates_sectionTitle")}</h2>
         <Table interests={interests.mandates} request={request} />
         <h2>{t("feedback_simpleMemberships_sectionTitle")}</h2>
         <Table interests={interests.memberships} request={request} />
         <h2>{t("feedbackForm_globalComment_header")}</h2>
         <textarea id="comment_global" name="comment_global" cols={80} rows={10}>
-          {request.data.state === "partial" ? request.data.form.comment : ""}
+          {request.data.state === "partial"
+            ? request.data.formData.comment
+            : ""}
         </textarea>
         <div class="formbuttons">
           <button formaction={completeAction}>

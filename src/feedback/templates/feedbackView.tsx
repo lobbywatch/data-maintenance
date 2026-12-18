@@ -30,7 +30,7 @@ export function FeedbackView({ interests, request, person }: Props) {
       <Table interests={interests.memberships} request={request} />
       <h2>{t("feedbackForm_globalComment_header")}</h2>
       <blockquote>
-        {request.data.state !== "sent" ? request.data.form?.comment : ""}
+        {request.data.state !== "sent" ? request.data.formData?.comment : ""}
       </blockquote>
     </Fragment>
   );

@@ -19,6 +19,7 @@ const configSchema = z.strictObject({
     .enum(["person", "currentUser"])
     .optional()
     .default("currentUser"),
+  persistence: z.enum(["db", "memory"]).optional().default("memory"),
 });
 type ConfigIn = z.input<typeof configSchema>;
 export type Config = z.output<typeof configSchema>;

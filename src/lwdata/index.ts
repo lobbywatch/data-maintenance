@@ -27,7 +27,7 @@ const INTEREST_TABLE_SORT_ORDER: Record<Compsensation["type"], number> = {
 };
 let _db: Kysely<Database>;
 
-function db(): Kysely<Database> {
+export function db(): Kysely<Database> {
   if (!_db) {
     const dialect = new MariadbDialect({
       mariadb: mariadb.createPool({
@@ -41,6 +41,7 @@ function db(): Kysely<Database> {
 
     _db = new Kysely<Database>({
       dialect,
+      log: ["query"],
     });
   }
   return _db;
