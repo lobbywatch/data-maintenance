@@ -197,9 +197,9 @@ const compensationHintStyle = (
         display: inline;
       }
       span {
-        background-color: var(--brand-color);
-        padding: var(--s-1) var(--s1);
-        border-radius: var(--border-radius);
+        background-color: var(--lw-brand-color);
+        padding: var(--lw-space-s) var(--lw-space-m);
+        border-radius: var(--lw-border-radius);
       }
     }
   `}</Style>

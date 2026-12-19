@@ -12,8 +12,8 @@ const style = (
   <Style>{css`
     nav.paginator {
       display: flex;
-      gap: var(--s1);
-      margin-block-start: var(--s1);
+      gap: var(--lw-space-s);
+      margin-block-start: var(--lw-space-s);
     }
   `}</Style>
 );

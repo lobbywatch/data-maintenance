@@ -1,12 +1,18 @@
 :root {
-  --zebra-color: #b3b3b3;
-  --bg-color: #e4e4e4; /* from lobbywatch.ch */
-  --brand-color: #7acef4; /* light blue from logo */
-  --brand-color-dark: #153770; /* dark blue from lobbywatch.ch */
-  --border-radius: 0.5rem;
+  --lw-zebra-color: #b3b3b3;
+  --lw-bg-color: #e4e4e4; /* from lobbywatch.ch */
+  --lw-brand-color: #79cdf4; /* light blue from logo */
+  --lw-brand-color-dark: #153770; /* dark blue from lobbywatch.ch */
   --lw-problem-color: #ff8989;
   --lw-success-color: #93ce7c;
-  /* modular scale */
+
+  --lw-border-radius: 0.5rem;
+
+  --lw-space-s: var(--s1);
+  --lw-space-m: var(--s2);
+  --lw-space-l: var(--s3);
+
+  /* modular scale, do not use outside of this file  */
   --ratio: 1.5;
   --s-5: calc(var(--s-4) / var(--ratio));
   --s-4: calc(var(--s-3) / var(--ratio));
@@ -39,7 +45,7 @@
 }
 
 body {
-  background-color: var(--bg-color);
+  background-color: var(--lw-bg-color);
 }
 
 /* https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Tables */
@@ -49,11 +55,11 @@ table {
 }
 
 tbody tr:nth-of-type(odd) {
-  background: var(--zebra-color);
+  background: var(--lw-zebra-color);
 }
 
 td {
-  padding-block: var(--s-1);
+  padding-block: var(--lw-space-s);
 }
 
 .content {
@@ -80,17 +86,16 @@ nav ul {
 }
 
 button {
-  background-color: var(--brand-color);
-  padding-block: var(--s-1);
-  padding-inline: var(--s1);
-  font-size: medium;
+  background-color: var(--lw-brand-color);
+  padding-block: var(--lw-space-s);
+  padding-inline: var(--lw-space-s);
 }
 
 label {
-  margin-inline-end: var(--s1);
-  margin-inline-start: var(--s0);
+  margin-inline-end: var(--lw-space-s);
+  margin-inline-start: var(--lw-space-s);
 }
 
 a {
-  color: var(--brand-color-dark);
+  color: var(--lw-brand-color-dark);
 }

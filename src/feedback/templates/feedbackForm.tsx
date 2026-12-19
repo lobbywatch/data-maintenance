@@ -20,7 +20,7 @@ const style = (
       td.form {
         display: flex;
         flex-flow: row wrap;
-        gap: var(--s1);
+        gap: var(--lw-space-s);
       }
 
       form {
