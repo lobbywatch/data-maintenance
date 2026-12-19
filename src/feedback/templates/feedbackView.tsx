@@ -44,7 +44,6 @@ export const commonTableStyle = css`
   thead tr {
     position: sticky;
     top: 0;
-    background: var(--bg-color);
   }
 
   th.kind {
@@ -57,20 +56,6 @@ export const commonTableStyle = css`
 
   th.legalForm {
     width: 6%;
-  }
-
-  tbody tr:nth-of-type(odd) {
-    background: var(--zebra-color);
-  }
-
-  td:nth-of-type(1) {
-    padding-inline-start: var(--s1);
-  }
-
-  td,
-  th {
-    hyphens: auto;
-    text-wrap: balance;
   }
 `;
 

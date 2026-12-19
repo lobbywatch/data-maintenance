@@ -58,8 +58,29 @@ tbody tr:nth-of-type(odd) {
   background: var(--lw-zebra-color);
 }
 
+thead tr {
+  background: var(--lw-brand-color-dark);
+  color: #fff;
+}
+
+tbody {
+  tr:nth-of-type(odd) {
+    background: var(--lw-zebra-color);
+  }
+}
+
+td:nth-of-type(1) {
+  padding-inline-start: var(--lw-space-s);
+}
+
+th,
 td {
   padding-block: var(--lw-space-s);
+}
+
+td,
+th {
+  hyphens: auto;
 }
 
 .content {
@@ -85,10 +106,16 @@ nav ul {
   text-align: right;
 }
 
+button,
+input,
+select {
+  border: thin solid var(--lw-brand-color-dark);
+}
 button {
   background-color: var(--lw-brand-color);
   padding-block: var(--lw-space-s);
   padding-inline: var(--lw-space-s);
+  font-size: large;
 }
 
 label {
@@ -98,4 +125,14 @@ label {
 
 a {
   color: var(--lw-brand-color-dark);
+}
+
+a[target="_blank"] {
+  padding-block: var(--lw-space-s);
+  padding-inline: var(--lw-space-s);
+  border: thin solid var(--lw-brand-color-dark);
+
+  &::after {
+    content: " ⭧";
+  }
 }

@@ -9,7 +9,7 @@ const log = createLogger("i18n");
 
 // TODO move messages into JSON files and add some completeness checks
 
-const messageKeys = [
+const messageKeys: string[] = [
   "tableHeader_lastName",
   "tableHeader_firstName",
   "navTitle_feedback",
@@ -71,6 +71,15 @@ const messageKeys = [
   "paginator_next_label",
   "feedback_response_ok",
   "feedback_response_wrong",
+  "feedbackForm_globalComment_label",
+  "feedbackForm_header_title",
+  "feedbackForm_profileLink_text",
+  "feedbackForm_profileLink_text",
+  "feedbackForm_footer_title",
+  "feedbackForm_footerLink_about",
+  "feedbackForm_footerLink_newsletter",
+  "feedbackForm_footerLink_contact",
+  "feedbackForm_footerLink_contact",
 ] as const;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -166,6 +175,14 @@ const messagesDe: Array<[MessageKey, string]> = [
   ["paginator_next_label", "Nächste Seite"],
   ["feedback_response_ok", "Richtig"],
   ["feedback_response_wrong", "Falsch"],
+  ["feedbackForm_globalComment_label", "Allgemeiner Kommentar"],
+  ["feedbackForm_header_title", "Rückmeldungsrunde {$year}"],
+  ["feedbackForm_profileLink_text", "Ihr Lobbywatch-Profil"],
+  ["feedbackForm_footer_title", "Lobbywatch"],
+  ["feedbackForm_footerLink_about", "Über uns"],
+  ["feedbackForm_footerLink_newsletter", "Newsletter abonnieren"],
+  ["feedbackForm_footerLink_contact", "Kontaktieren"],
+  ["feedbackForm_footerLink_support", "Unterstützen"],
 ];
 
 const messagesFr: Array<[MessageKey, string]> = [
