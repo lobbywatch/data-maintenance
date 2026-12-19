@@ -59,8 +59,14 @@ Freundliche Grüsse`,
   },
 };
 
-export function createSecretLink(request: FeedbackRequest): URL {
-  return new URL(`/de/feedback/${request.id}/form`, config().base_url);
+export function createSecretLink(
+  request: FeedbackRequest,
+  person: Person,
+): URL {
+  return new URL(
+    `/${person.contactLanguage}/feedback/${request.id}/form`,
+    config().base_url,
+  );
 }
 
 export function createViewLink(request: FeedbackRequest): URL {
@@ -114,11 +120,11 @@ export async function sendFeedbackRequests(
 
   await withMailer(async (sendMail) => {
     for (const feedbackRequest of feedbackRequests) {
-      const secretLink = createSecretLink(feedbackRequest.data);
       const person = await getPerson(
         feedbackRequest.data.personId,
         feedbackRequest.data.personType,
       );
+      const secretLink = createSecretLink(feedbackRequest.data, person);
       const template = TEMPLATES[person.type][person.contactLanguage];
 
       const text = new MessageFormat(["de-CH"], template.body, {
