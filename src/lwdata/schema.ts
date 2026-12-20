@@ -27,15 +27,7 @@ export type Organisation = z.infer<typeof organisationSchema>;
 
 export const interestSchema = z.strictObject({
   id: z.number(),
-  kind: z.enum([
-    "mitglied",
-    "vorstand",
-    "beirat",
-    "geschaeftsfuehrend",
-    "taetig",
-    "gesellschafter",
-    "finanziell",
-  ]),
+  kind: z.enum(["mitglied", "vorstand", "beirat", "geschaeftsfuehrend", "taetig", "gesellschafter", "finanziell"]),
   function: z.enum(["praesident", "vizepraesident", "mitglied"]).nullable(),
   organisation: organisationSchema,
   compensation: compensationSchema,

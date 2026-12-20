@@ -1,15 +1,9 @@
+import { Kysely } from "kysely";
+import { MariadbDialect } from "kysely-mariadb";
 import mariadb from "mariadb";
 import { config } from "../config.ts";
-import {
-  interestSchema,
-  personSchema,
-  type Compsensation,
-  type Interest,
-  type Person,
-} from "./schema.ts";
-import { Kysely } from "kysely";
+import { type Compsensation, type Interest, interestSchema, type Person, personSchema } from "./schema.ts";
 import type { Database, DbPerson } from "./types.ts";
-import { MariadbDialect } from "kysely-mariadb";
 
 export type Paginated<T = unknown> = {
   data: T;
@@ -53,27 +47,14 @@ export async function getActivePersons(options: {
 }): Promise<Paginated<Array<Person>>> {
   const unlimitedQuery = db()
     .selectFrom("parlamentarier")
-    .select([
-      "id",
-      "vorname",
-      "nachname",
-      "arbeitssprache",
-      "autorisiert_datum",
-      "email",
-    ])
+    .select(["id", "vorname", "nachname", "arbeitssprache", "autorisiert_datum", "email"])
     .where("im_rat_bis", "is", null)
     .orderBy(options.orderBy.name, options.orderBy.order);
 
-  const count = await unlimitedQuery
-    .clearSelect()
-    .select(db().fn.countAll().as("count"))
-    .executeTakeFirstOrThrow();
+  const count = await unlimitedQuery.clearSelect().select(db().fn.countAll().as("count")).executeTakeFirstOrThrow();
 
   const offset = (options.page.num - 1) * options.page.size;
-  const rows = await unlimitedQuery
-    .limit(options.page.size)
-    .offset(offset)
-    .execute();
+  const rows = await unlimitedQuery.limit(options.page.size).offset(offset).execute();
 
   const persons = personSchema.array().parse(
     rows.map((row) => ({
@@ -100,10 +81,7 @@ export async function getActivePersons(options: {
   };
 }
 
-export async function getPerson(
-  id: Person["id"],
-  type: Person["type"],
-): Promise<Person> {
+export async function getPerson(id: Person["id"], type: Person["type"]): Promise<Person> {
   const person = await db()
     .selectFrom("parlamentarier")
     .select(["id", "vorname", "nachname", "arbeitssprache", "email"])
@@ -119,22 +97,12 @@ export async function getPerson(
   });
 }
 
-export async function getInterests(
-  personId: number,
-): Promise<{ memberships: Interest[]; mandates: Interest[] }> {
+export async function getInterests(personId: number): Promise<{ memberships: Interest[]; mandates: Interest[] }> {
   const year = new Date().getFullYear() - 1; // TODO assuming feedbacks are requested in late winter/early spring
   const rows = await db()
     .selectFrom("interessenbindung")
-    .innerJoin(
-      "organisation",
-      "organisation.id",
-      "interessenbindung.organisation_id",
-    )
-    .innerJoin(
-      "interessenbindung_jahr",
-      "interessenbindung_jahr.interessenbindung_id",
-      "interessenbindung.id",
-    )
+    .innerJoin("organisation", "organisation.id", "interessenbindung.organisation_id")
+    .innerJoin("interessenbindung_jahr", "interessenbindung_jahr.interessenbindung_id", "interessenbindung.id")
     .select([
       "interessenbindung.id",
       "interessenbindung.art",
@@ -145,12 +113,7 @@ export async function getInterests(
       "interessenbindung_jahr.beschreibung",
       "interessenbindung_jahr.verguetung",
     ])
-    .where(({ eb, and }) =>
-      and([
-        eb("interessenbindung_jahr.jahr", "=", year),
-        eb("parlamentarier_id", "=", personId),
-      ]),
-    )
+    .where(({ eb, and }) => and([eb("interessenbindung_jahr.jahr", "=", year), eb("parlamentarier_id", "=", personId)]))
     .execute();
 
   const interests = interestSchema.array().parse(
@@ -182,11 +145,7 @@ export async function getInterests(
 }
 
 function isSimpleMembership(interest: Interest) {
-  return (
-    interest.kind === "mitglied" &&
-    interest.function === null &&
-    interest.compensation.type === "payingMember"
-  );
+  return interest.kind === "mitglied" && interest.function === null && interest.compensation.type === "payingMember";
 }
 
 function getCompensationType(verguetung: number): Compsensation["type"] {
@@ -204,11 +163,7 @@ function getCompensationType(verguetung: number): Compsensation["type"] {
 
 function cleanBeschreibung(beschreibung: string): string | null {
   // do not return redundant descriptions, i.e.d those which are already encoded in the compensation itself, see formatCompensation() above
-  if (
-    beschreibung === "Bezahlt" ||
-    beschreibung === "Bezahlendes Mitglied" ||
-    beschreibung === "Ehrenamtlich"
-  ) {
+  if (beschreibung === "Bezahlt" || beschreibung === "Bezahlendes Mitglied" || beschreibung === "Ehrenamtlich") {
     return null;
   }
   return beschreibung;

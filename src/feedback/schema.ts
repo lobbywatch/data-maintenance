@@ -2,20 +2,13 @@ import * as z from "zod";
 import { personSchema } from "../lwdata/schema.ts";
 import type { Versioned } from "./persistence.ts";
 
-export const feedbackFormDataFieldNameSchema = z.templateLiteral([
-  z.enum(["response", "comment"]),
-  "_",
-  z.number(),
-]);
+export const feedbackFormDataFieldNameSchema = z.templateLiteral([z.enum(["response", "comment"]), "_", z.number()]);
 
 const responseSchema = z.enum(["ok", "wrong"]);
 export type FeedbackResponse = z.infer<typeof responseSchema>;
 
 export const feedbackFormDataSchema = z
-  .record(
-    feedbackFormDataFieldNameSchema,
-    z.union([responseSchema, z.string()]),
-  )
+  .record(feedbackFormDataFieldNameSchema, z.union([responseSchema, z.string()]))
   .and(
     z.strictObject({
       comment_global: z.string().optional(),
@@ -36,9 +29,7 @@ export function preprocessFormData(
         if (parsedBody[parsedKey] === "ok") {
           return [interestId, { response: "ok" }];
         } else if (parsedBody[parsedKey] === "wrong") {
-          const commentKey = feedbackFormDataFieldNameSchema.parse(
-            `comment_${tokens[1]}`,
-          );
+          const commentKey = feedbackFormDataFieldNameSchema.parse(`comment_${tokens[1]}`);
           return [
             interestId,
             {
@@ -89,14 +80,10 @@ export const partialFeedbackSchema = z.strictObject({
 });
 export type PartialFeedback = z.infer<typeof partialFeedbackSchema>;
 
-export const stringToNumber = z.codec(
-  z.string().regex(z.regexes.number),
-  z.number(),
-  {
-    decode: (str) => Number.parseInt(str),
-    encode: (num) => num.toString(),
-  },
-);
+export const stringToNumber = z.codec(z.string().regex(z.regexes.number), z.number(), {
+  decode: (str) => Number.parseInt(str, 10),
+  encode: (num) => num.toString(),
+});
 
 export const createFeedbackRequestSchema = z.preprocess(
   (value) => {
@@ -104,35 +91,23 @@ export const createFeedbackRequestSchema = z.preprocess(
       return null;
     }
 
-    if (Array.isArray(value["personIds"])) {
+    if (Array.isArray(value.personIds)) {
       const persons = value.personIds
         .filter((id) => typeof id === "string")
-        .map((id) => {
-          if (hasPersonTypeKeys(id, value)) {
-            return {
-              id,
-              type: value[`type_${id}`],
-            };
-          }
+        .flatMap((id) => {
+          return hasPersonTypeKeys(id, value) ? [{ id, type: value[`type_${id}`] }] : [];
         });
 
       return { persons };
-    } else if (
-      typeof value.personIds === "string" &&
-      hasPersonTypeKeys(value.personIds, value)
-    ) {
+    } else if (typeof value.personIds === "string" && hasPersonTypeKeys(value.personIds, value)) {
       return {
-        persons: [
-          { id: value.personIds, type: value[`type_${value.personIds}`] },
-        ],
+        persons: [{ id: value.personIds, type: value[`type_${value.personIds}`] }],
       };
     }
     return null;
   },
   z.strictObject({
-    persons: z
-      .strictObject({ id: stringToNumber, type: personSchema.shape.type })
-      .array(),
+    persons: z.strictObject({ id: stringToNumber, type: personSchema.shape.type }).array(),
   }),
 );
 
@@ -143,13 +118,7 @@ function hasPersonTypeKeys<T extends Record<string, unknown>>(
   return `type_${id}` in value;
 }
 
-const stateNameSchema = z.enum([
-  "new",
-  "sent",
-  "failed",
-  "partial",
-  "completed",
-]);
+const stateNameSchema = z.enum(["new", "sent", "failed", "partial", "completed"]);
 const requestIdSchema = z.string().length(64);
 
 const newFeedbackRequestSchema = z.strictObject({
@@ -161,9 +130,7 @@ const newFeedbackRequestSchema = z.strictObject({
 });
 export type NewFeedbackRequest = z.infer<typeof newFeedbackRequestSchema>;
 
-export function isNew(
-  request: Versioned<FeedbackRequest>,
-): request is Versioned<NewFeedbackRequest> {
+export function isNew(request: Versioned<FeedbackRequest>): request is Versioned<NewFeedbackRequest> {
   return request.data.state === "new";
 }
 const sentFeedbackRequestSchema = z.strictObject({
@@ -177,9 +144,7 @@ const sentFeedbackRequestSchema = z.strictObject({
 });
 export type SentFeedbackRequest = z.infer<typeof sentFeedbackRequestSchema>;
 
-export function isSent(
-  request: Versioned<FeedbackRequest>,
-): request is Versioned<SentFeedbackRequest> {
+export function isSent(request: Versioned<FeedbackRequest>): request is Versioned<SentFeedbackRequest> {
   return request.data.state === "sent";
 }
 
@@ -195,9 +160,7 @@ const failedFeedbackRequestSchema = z.strictObject({
 });
 export type FailedFeedbackRequest = z.infer<typeof failedFeedbackRequestSchema>;
 
-export function isFailed(
-  request: Versioned<FeedbackRequest>,
-): request is Versioned<FailedFeedbackRequest> {
+export function isFailed(request: Versioned<FeedbackRequest>): request is Versioned<FailedFeedbackRequest> {
   return request.data.state === "failed";
 }
 
@@ -211,13 +174,9 @@ const partialFeedbackRequestSchema = z.strictObject({
   sentAt: z.date(),
   formData: partialFeedbackSchema,
 });
-export type PartialFeedbackRequest = z.infer<
-  typeof partialFeedbackRequestSchema
->;
+export type PartialFeedbackRequest = z.infer<typeof partialFeedbackRequestSchema>;
 
-export function isPartial(
-  request: Versioned<FeedbackRequest>,
-): request is Versioned<PartialFeedbackRequest> {
+export function isPartial(request: Versioned<FeedbackRequest>): request is Versioned<PartialFeedbackRequest> {
   return request.data.state === "partial";
 }
 const completedFeedbackRequestSchema = z.strictObject({
@@ -230,12 +189,8 @@ const completedFeedbackRequestSchema = z.strictObject({
   sentAt: z.date(),
   formData: completeFeedbackSchema,
 });
-export type CompletedFeedbackRequest = z.infer<
-  typeof completedFeedbackRequestSchema
->;
-export function isCompleted(
-  request: Versioned<FeedbackRequest>,
-): request is Versioned<CompletedFeedbackRequest> {
+export type CompletedFeedbackRequest = z.infer<typeof completedFeedbackRequestSchema>;
+export function isCompleted(request: Versioned<FeedbackRequest>): request is Versioned<CompletedFeedbackRequest> {
   return request.data.state === "completed";
 }
 export const feedbackRequestSchema = z.discriminatedUnion("state", [
@@ -343,7 +298,7 @@ export const dbRowToObjCodec = z.codec(
     },
     encode(obj) {
       return {
-        version: parseInt(obj.version ?? "1"),
+        version: parseInt(obj.version ?? "1", 10),
         message: null,
         sentAt: null,
         updatedAt: null,

@@ -1,31 +1,28 @@
 import { randomBytes } from "node:crypto";
-import { config } from "../config.ts";
-import {
-  completeFeedbackSchema,
-  createFeedbackRequestSchema,
-  feedbackFormDataSchema,
-  partialFeedbackSchema,
-  preprocessFormData,
-  type CompleteFeedback,
-  type FeedbackRequest,
-  type FeedbackResponse,
-  type PartialFeedback,
-} from "./schema.ts";
-import { saveFeedback, type Versioned } from "./persistence.ts";
 import { Readable } from "node:stream";
-import { getPerson } from "../lwdata/index.ts";
-import { withMailer } from "./mail.ts";
-import type { Interest, Person } from "../lwdata/schema.ts";
-import { createLogger } from "../log.ts";
-import { type User } from "../auth.ts";
 import { MessageFormat } from "messageformat";
 import { DraftFunctions } from "messageformat/functions";
+import type { User } from "../auth.ts";
+import { config } from "../config.ts";
+import { createLogger } from "../log.ts";
+import { getPerson } from "../lwdata/index.ts";
+import type { Interest, Person } from "../lwdata/schema.ts";
+import { withMailer } from "./mail.ts";
+import { saveFeedback, type Versioned } from "./persistence.ts";
+import {
+  type CompleteFeedback,
+  completeFeedbackSchema,
+  createFeedbackRequestSchema,
+  type FeedbackRequest,
+  type FeedbackResponse,
+  feedbackFormDataSchema,
+  type PartialFeedback,
+  partialFeedbackSchema,
+  preprocessFormData,
+} from "./schema.ts";
 
 const log = createLogger("feedback");
-const TEMPLATES: Record<
-  Person["type"],
-  Record<Person["contactLanguage"], { subject: string; body: string }>
-> = {
+const TEMPLATES: Record<Person["type"], Record<Person["contactLanguage"], { subject: string; body: string }>> = {
   mp: {
     de: {
       subject: "Bitte ausfüllen",
@@ -59,23 +56,15 @@ Freundliche Grüsse`,
   },
 };
 
-export function createSecretLink(
-  request: FeedbackRequest,
-  person: Person,
-): URL {
-  return new URL(
-    `/${person.contactLanguage}/feedback/${request.id}/form`,
-    config().base_url,
-  );
+export function createSecretLink(request: FeedbackRequest, person: Person): URL {
+  return new URL(`/${person.contactLanguage}/feedback/${request.id}/form`, config().base_url);
 }
 
 export function createViewLink(request: FeedbackRequest): URL {
   return new URL(`/de/feedback/${request.id}/view`, config().base_url);
 }
 
-export async function createFeedbackRequests(
-  body: unknown,
-): Promise<Array<Versioned<FeedbackRequest>>> {
+export async function createFeedbackRequests(body: unknown): Promise<Array<Versioned<FeedbackRequest>>> {
   const parsedFormBody = createFeedbackRequestSchema.parse(body);
   const requests = Readable.from(parsedFormBody.persons)
     .map(
@@ -104,10 +93,7 @@ export async function sendFeedbackRequests(
   deadline: Date,
   feedbackRequests: Array<Versioned<FeedbackRequest>>,
 ): Promise<void> {
-  if (
-    feedbackRequests.length === 0 ||
-    feedbackRequests.some((request) => request.data.state !== "new")
-  ) {
+  if (feedbackRequests.length === 0 || feedbackRequests.some((request) => request.data.state !== "new")) {
     log.warn("aborted sending feedback requests", {
       feedbackRequests: feedbackRequests.map((request) => ({
         id: request.data.id,
@@ -120,10 +106,7 @@ export async function sendFeedbackRequests(
 
   await withMailer(async (sendMail) => {
     for (const feedbackRequest of feedbackRequests) {
-      const person = await getPerson(
-        feedbackRequest.data.personId,
-        feedbackRequest.data.personType,
-      );
+      const person = await getPerson(feedbackRequest.data.personId, feedbackRequest.data.personType);
       const secretLink = createSecretLink(feedbackRequest.data, person);
       const template = TEMPLATES[person.type][person.contactLanguage];
 
@@ -166,14 +149,8 @@ export async function sendFeedbackRequests(
   });
 }
 
-export async function savePartialFeedback(
-  feedbackRequest: Versioned<FeedbackRequest>,
-  body: unknown,
-): Promise<void> {
-  if (
-    feedbackRequest.data.state === "new" ||
-    feedbackRequest.data.state === "failed"
-  ) {
+export async function savePartialFeedback(feedbackRequest: Versioned<FeedbackRequest>, body: unknown): Promise<void> {
+  if (feedbackRequest.data.state === "new" || feedbackRequest.data.state === "failed") {
     throw new Error("request cannot be new or failed");
   }
   const feedback = parsePartialFeedback(body);
@@ -186,14 +163,8 @@ export async function savePartialFeedback(
   await saveFeedback(updatedRequest, feedback.version);
 }
 
-export async function saveCompleteFeedback(
-  feedbackRequest: Versioned<FeedbackRequest>,
-  body: unknown,
-): Promise<void> {
-  if (
-    feedbackRequest.data.state === "new" ||
-    feedbackRequest.data.state === "failed"
-  ) {
+export async function saveCompleteFeedback(feedbackRequest: Versioned<FeedbackRequest>, body: unknown): Promise<void> {
+  if (feedbackRequest.data.state === "new" || feedbackRequest.data.state === "failed") {
     throw new Error("request cannot be new or failed");
   }
   const feedback = parseCompleteFeedback(body);
@@ -206,9 +177,7 @@ export async function saveCompleteFeedback(
   await saveFeedback(updatedRequest, feedback.version);
 }
 
-export function parseCompleteFeedback(
-  body: unknown,
-): Versioned<CompleteFeedback> {
+export function parseCompleteFeedback(body: unknown): Versioned<CompleteFeedback> {
   const parsedBody = feedbackFormDataSchema.parse(body);
   return {
     version: parsedBody.version === "" ? null : parsedBody.version,
@@ -219,9 +188,7 @@ export function parseCompleteFeedback(
   };
 }
 
-export function parsePartialFeedback(
-  body: unknown,
-): Versioned<PartialFeedback> {
+export function parsePartialFeedback(body: unknown): Versioned<PartialFeedback> {
   const parsedBody = feedbackFormDataSchema.parse(body);
   return {
     version: parsedBody.version === "" ? null : parsedBody.version,
@@ -236,16 +203,10 @@ export function getSavedResponse(
   request: Versioned<FeedbackRequest>,
   interest: Interest,
 ): { response: FeedbackResponse | undefined; comment?: string | undefined } {
-  if (
-    request.data.state === "sent" ||
-    request.data.state === "failed" ||
-    request.data.state === "new"
-  ) {
+  if (request.data.state === "sent" || request.data.state === "failed" || request.data.state === "new") {
     return { response: undefined };
   }
-  return (
-    request.data.formData.interests?.[interest.id] ?? { response: undefined }
-  );
+  return request.data.formData.interests?.[interest.id] ?? { response: undefined };
 }
 
 export function getRecipient(person: Person, currentUser: { email: string }) {

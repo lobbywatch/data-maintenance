@@ -1,7 +1,7 @@
-import type { JSX } from "hono/jsx/jsx-runtime";
-import type { SupportedLocale } from "../i18n.ts";
 import { html } from "hono/html";
+import type { JSX } from "hono/jsx/jsx-runtime";
 import type { HtmlEscapedString } from "hono/utils/html";
+import type { SupportedLocale } from "../i18n.ts";
 
 export function Layout({
   lang,
@@ -10,8 +10,7 @@ export function Layout({
 }: {
   lang: SupportedLocale;
   headChildren?: JSX.Element[] | HtmlEscapedString | Promise<HtmlEscapedString>;
-  contentChildren:
-    JSX.Element[] | HtmlEscapedString | Promise<HtmlEscapedString>;
+  contentChildren: JSX.Element[] | HtmlEscapedString | Promise<HtmlEscapedString>;
 }) {
   return html`<html lang=${lang}>
     <head>

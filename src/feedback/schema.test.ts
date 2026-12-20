@@ -1,14 +1,14 @@
-import { it, describe } from "node:test";
 import * as assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { ZodError } from "zod";
+import type { Versioned } from "./persistence.ts";
 import {
   createFeedbackRequestSchema,
   dbRowToObjCodec,
-  feedbackFormDataSchema,
   type FeedbackRequestTable,
+  feedbackFormDataSchema,
   type SentFeedbackRequest,
 } from "./schema.ts";
-import { ZodError } from "zod";
-import type { Versioned } from "./persistence.ts";
 
 describe("feedbackFormDataSchema", () => {
   const testCases = [
@@ -54,10 +54,7 @@ describe("createFeedbackRequestSchema", () => {
   ];
   for (const formData of invalidFormData) {
     it(`must throw when given invalid form data: ${JSON.stringify(formData)}`, async () => {
-      assert.throws(
-        () => createFeedbackRequestSchema.parse(formData),
-        ZodError,
-      );
+      assert.throws(() => createFeedbackRequestSchema.parse(formData), ZodError);
     });
   }
 });
@@ -96,10 +93,7 @@ describe("dbRowToObjCodec", () => {
 
   it("must convert obj to row", () => {
     const obj: FeedbackRequestTable = {
-      id: Buffer.from(
-        "a5311f8d995f05af2b8fa43ffb7619c12de9f3aa75e09d48ff697889f6860f4b",
-        "hex",
-      ),
+      id: Buffer.from("a5311f8d995f05af2b8fa43ffb7619c12de9f3aa75e09d48ff697889f6860f4b", "hex"),
       personId: 425,
       personType: "mp",
       state: "sent",

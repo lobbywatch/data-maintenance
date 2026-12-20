@@ -1,15 +1,8 @@
-import {
-  getAuth,
-  initOidcAuthMiddleware,
-  oidcAuthMiddleware,
-  revokeSession,
-  setClientAuth,
-} from "@hono/oidc-auth";
-
-import { config } from "./config.ts";
-import { ClientSecretPost } from "oauth4webapi";
-import { defineMiddleware } from "hono/handler";
+import { getAuth, initOidcAuthMiddleware, oidcAuthMiddleware, revokeSession, setClientAuth } from "@hono/oidc-auth";
 import type { Context, Hono } from "hono";
+import { defineMiddleware } from "hono/handler";
+import { ClientSecretPost } from "oauth4webapi";
+import { config } from "./config.ts";
 
 export function setupAuth(app: Hono) {
   app.use(
@@ -25,7 +18,7 @@ export function setupAuth(app: Hono) {
   );
 
   app.use(
-    defineMiddleware(function (c, next) {
+    defineMiddleware((c, next) => {
       // Infomaniak's token endpoint does not accept Basic auth
       // https://github.com/honojs/middleware/blob/main/packages/oidc-auth/README.md#client-authentication-method
       setClientAuth(c, ClientSecretPost(config().oidc_client_secret));

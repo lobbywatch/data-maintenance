@@ -28,17 +28,15 @@ function toggleComment(element) {
 }
 
 function showCommentIfWrongIsSelected() {
-  document
-    .querySelectorAll("input[name*=response_]")
-    .forEach(function (element) {
+  document.querySelectorAll("input[name*=response_]").forEach((element) => {
+    toggleComment(element);
+    element.addEventListener("change", () => {
       toggleComment(element);
-      element.addEventListener("change", function () {
-        toggleComment(element);
-      });
     });
+  });
 }
 
-document.addEventListener("readystatechange", function () {
+document.addEventListener("readystatechange", () => {
   if (document.readyState === "interactive") {
     scrollToFirstEmptyResponse();
     showCommentIfWrongIsSelected();

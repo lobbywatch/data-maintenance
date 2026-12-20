@@ -2,17 +2,10 @@ import { css, Style } from "hono/css";
 import { Fragment } from "hono/jsx/jsx-runtime";
 import { t } from "../../i18n.ts";
 import type { Interest, Person } from "../../lwdata/schema.ts";
-import {
-  type PartialFeedbackRequest,
-  type SentFeedbackRequest,
-} from "../schema.ts";
-import type { Versioned } from "../persistence.ts";
 import { getSavedResponse } from "../index.ts";
-import {
-  commonTableStyle,
-  InterestTableCommonColumns,
-  InterestTableCommonHeaderColumns,
-} from "./feedbackView.tsx";
+import type { Versioned } from "../persistence.ts";
+import type { PartialFeedbackRequest, SentFeedbackRequest } from "../schema.ts";
+import { commonTableStyle, InterestTableCommonColumns, InterestTableCommonHeaderColumns } from "./feedbackView.tsx";
 
 const style = (
   <Style>
@@ -116,13 +109,7 @@ type Props = {
   person: Person;
 };
 
-export function FeedbackForm({
-  interests,
-  completeAction,
-  saveAction,
-  request,
-  person,
-}: Props) {
+export function FeedbackForm({ interests, completeAction, saveAction, request, person }: Props) {
   const lwProfileUrl = new URL(
     `/${person.contactLanguage}/parlamentarier/${person.id}/${person.firstName}%20${person.lastName}`,
     "https://daten.lobbywatch.ch",
@@ -139,7 +126,7 @@ export function FeedbackForm({
         <script src="/ui/form.js"></script>
       </head>
       <header>
-        <img width={199} heigh={40} src="/assets/logo.png" />
+        <img width={199} heigh={40} src="/assets/logo.png" alt="" />
         <h1>
           {t("feedbackForm_header_title", {
             year,
@@ -153,7 +140,7 @@ export function FeedbackForm({
             lastName: person.lastName,
           })}
         </h2>
-        <a class="profileLink" href={lwProfileUrl.href} target="_blank">
+        <a class="profileLink" href={lwProfileUrl.href} target="_blank" rel="noopener">
           {t("feedbackForm_profileLink_text")}
         </a>
         <form method="post">
@@ -164,24 +151,13 @@ export function FeedbackForm({
           <Table interests={interests.memberships} request={request} />
           <h3>{t("feedbackForm_globalComment_header")}</h3>
           <div class="formControl vertical">
-            <label for="comment_global">
-              {t("feedbackForm_globalComment_label")}
-            </label>
-            <textarea
-              id="comment_global"
-              name="comment_global"
-              cols={80}
-              rows={10}
-            >
-              {request.data.state === "partial"
-                ? request.data.formData.comment
-                : ""}
+            <label for="comment_global">{t("feedbackForm_globalComment_label")}</label>
+            <textarea id="comment_global" name="comment_global" cols={80} rows={10}>
+              {request.data.state === "partial" ? request.data.formData.comment : ""}
             </textarea>
           </div>
           <div class="formButtons">
-            <button formaction={completeAction}>
-              {t("feedbackForm_completeButton_label")}
-            </button>
+            <button formaction={completeAction}>{t("feedbackForm_completeButton_label")}</button>
             <button formnovalidate formaction={saveAction}>
               {t("feedbackForm_saveButton_label")}
             </button>
@@ -192,22 +168,22 @@ export function FeedbackForm({
         <h3>{t("feedbackForm_footer_title")}</h3>
         <ul>
           <li>
-            <a target="_blank" href="https://lobbywatch.ch/ueber-uns/">
+            <a target="_blank" href="https://lobbywatch.ch/ueber-uns/" rel="noopener">
               {t("feedbackForm_footerLink_about")}
             </a>
           </li>
           <li>
-            <a target="_blank" href="https://lobbywatch.ch/#newsletter">
+            <a target="_blank" href="https://lobbywatch.ch/#newsletter" rel="noopener">
               {t("feedbackForm_footerLink_newsletter")}
             </a>
           </li>
           <li>
-            <a target="_blank" href="https://lobbywatch.ch/kontakt/">
+            <a target="_blank" href="https://lobbywatch.ch/kontakt/" rel="noopener">
               {t("feedbackForm_footerLink_contact")}
             </a>
           </li>
           <li>
-            <a target="_blank" href="https://lobbywatch.ch/spenden/">
+            <a target="_blank" href="https://lobbywatch.ch/spenden/" rel="noopener">
               {t("feedbackForm_footerLink_support")}
             </a>
           </li>
@@ -257,14 +233,10 @@ function Table({ interests, request }: TableProps) {
                     type="radio"
                     value="ok"
                     name={`response_${interest.id}`}
-                    checked={
-                      getSavedResponse(request, interest).response == "ok"
-                    }
+                    checked={getSavedResponse(request, interest).response === "ok"}
                     id={`response_ok_${interest.id}`}
                   />
-                  <label for={`response_ok_${interest.id}`}>
-                    {t("feedbackForm_responseLabel_ok")}
-                  </label>
+                  <label for={`response_ok_${interest.id}`}>{t("feedbackForm_responseLabel_ok")}</label>
                 </div>
                 <div class="formControl">
                   <input
@@ -272,25 +244,14 @@ function Table({ interests, request }: TableProps) {
                     type="radio"
                     value="wrong"
                     name={`response_${interest.id}`}
-                    checked={
-                      getSavedResponse(request, interest).response == "wrong"
-                    }
+                    checked={getSavedResponse(request, interest).response === "wrong"}
                     id={`response_wrong_${interest.id}`}
                   />
-                  <label for={`response_wrong_${interest.id}`}>
-                    {t("feedbackForm_responseLabel_wrong")}
-                  </label>
+                  <label for={`response_wrong_${interest.id}`}>{t("feedbackForm_responseLabel_wrong")}</label>
                 </div>
                 <div class="formControl" hidden>
-                  <label for={`comment_${interest.id}`}>
-                    {t("feedbackForm_responseLabel_comment")}
-                  </label>
-                  <textarea
-                    cols={25}
-                    rows={3}
-                    name={`comment_${interest.id}`}
-                    id={`comment_${interest.id}`}
-                  >
+                  <label for={`comment_${interest.id}`}>{t("feedbackForm_responseLabel_comment")}</label>
+                  <textarea cols={25} rows={3} name={`comment_${interest.id}`} id={`comment_${interest.id}`}>
                     {getSavedResponse(request, interest).comment}
                   </textarea>
                 </div>
