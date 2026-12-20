@@ -9,12 +9,12 @@
   "scripts": {
     "test:unit": "node --experimental-test-module-mocks --test './src/**/*.test.ts'",
     "test:unit:watch": "node --experimental-test-module-mocks --watch --test './src/**/*.test.ts'",
-    "fmt": "prettier -w .",
-    "fmt:check": "prettier --check .",
+    "fmt": "biome format --write",
+    "fmt:check": "biome format",
     "dev": "node --import=tsx --env-file .env --watch-path src src/main.ts",
     "tc": "tsc",
     "tc:watch": "tsc --watch",
-    "lint": "eslint ."
+    "lint": "biome lint"
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",
