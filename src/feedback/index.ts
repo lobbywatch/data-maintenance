@@ -32,7 +32,7 @@ Lobbywatch recherchiert und dokumentiert die Interessenbindungen der Mitglieder 
 
 Wir bitten Sie, Ihre aktuell erfassten Interessenbindungen unter folgendem Link zu überprüfen und gegebenenfalls zu ergänzen:
 
-<a href="{$link}">Interessenbindungen überprüfen</a>
+{$link}
 
 Darüber hinaus würden wir uns freuen, wenn Sie mit der freiwilligen Offenlegung Ihrer Mandatsentschädigungen einen Beitrag zu mehr Transparenz in der Schweizer Politik leisten.
 
