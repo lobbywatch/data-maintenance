@@ -42,7 +42,24 @@ Besten Dank für Ihre Unterstützung.
 
 Freundliche Grüsse`,
     },
-    fr: { subject: "Bonjour", body: "Bonjour\n\n{$link}" },
+    fr: {
+      subject: "Bonjour",
+      body: `Bonjour {$name},
+
+Lobbywatch enquête et recense les liens d'intérêts des membres du Parlement suisse, puis les rend publics.
+
+Nous vous prions de bien vouloir vérifier vos liens d'intérêts actuellement enregistrés en cliquant sur le lien suivant et de les compléter si nécessaire :
+
+{$link}
+
+Par ailleurs, nous serions ravis que vous contribuiez à une plus grande transparence dans la politique suisse en divulguant volontairement le montant de vos indemnités de mandat.
+
+Nous attendons avec impatience votre réponse d'ici le {$deadline :date} et restons à votre disposition pour toute question.
+
+Merci beaucoup pour votre soutien.
+
+Cordialement`,
+    },
   },
   lobbyist: {
     de: {
