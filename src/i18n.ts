@@ -80,6 +80,11 @@ const messageKeys: string[] = [
   "feedbackForm_footerLink_newsletter",
   "feedbackForm_footerLink_contact",
   "feedbackForm_footerLink_contact",
+  "requestFeedback_header_text",
+  "requestFeedback_personType_columnHeader",
+  "personType_mp",
+  "personType_lobbyist",
+  "requestFeedback_lastFeedback_sendRequest",
 ] as const;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -162,6 +167,11 @@ const messagesDe: Array<[MessageKey, string]> = [
   ["feedbackForm_footerLink_newsletter", "Newsletter abonnieren"],
   ["feedbackForm_footerLink_contact", "Kontaktieren"],
   ["feedbackForm_footerLink_support", "Unterstützen"],
+  ["requestFeedback_header_text", "Rückmeldungen anfragen"],
+  ["requestFeedback_personType_columnHeader", "Typ"],
+  ["personType_mp", "Parlamentarier:in"],
+  ["personType_lobbyist", "Lobbyist:in"],
+  ["requestFeedback_lastFeedback_sendRequest", "Anfragen"],
 ];
 
 const messagesFr: Array<[MessageKey, string]> = [

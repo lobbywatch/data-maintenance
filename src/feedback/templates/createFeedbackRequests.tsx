@@ -25,14 +25,16 @@ export function CreateFeedbackRequests({ action, mps, feedbackRecipient, url }: 
   return (
     <Fragment>
       <Style>{style}</Style>
+      <h1>{t("requestFeedback_header_text")}</h1>
       <form action={action} method="post">
         <table>
           <thead>
             <tr>
               <th>{t("tableHeader_firstName")}</th>
               <th>{t("tableHeader_lastName")}</th>
+              <th>{t("requestFeedback_personType_columnHeader")}</th>
               <th>{t("requestFeedback_lastFeedback_columnHeader")}</th>
-              <th></th>
+              <th>{t("requestFeedback_lastFeedback_sendRequest")}</th>
             </tr>
           </thead>
           <tbody>
@@ -40,7 +42,11 @@ export function CreateFeedbackRequests({ action, mps, feedbackRecipient, url }: 
               <tr>
                 <td>{mp.firstName}</td>
                 <td>{mp.lastName}</td>
-                <td>{mp.lastFeedbackAt && dateTimeFormat.format(mp.lastFeedbackAt)}</td>
+                <td>{t(`personType_${mp.type}`)}</td>
+                <td>
+                  {mp.lastFeedbackAt &&
+                    dateTimeFormat.format(mp.lastFeedbackAt)}
+                </td>
                 <td>
                   <input type="hidden" name={`type_${mp.id}`} value={mp.type} />
                   <input type="checkbox" name="personIds" value={mp.id} />
