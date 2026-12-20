@@ -9,7 +9,7 @@ const log = createLogger("i18n");
 
 // TODO move messages into JSON files and add some completeness checks
 
-const messageKeys: string[] = [
+const messageKeys = [
   "tableHeader_lastName",
   "tableHeader_firstName",
   "navTitle_feedback",
@@ -79,7 +79,7 @@ const messageKeys: string[] = [
   "feedbackForm_footerLink_about",
   "feedbackForm_footerLink_newsletter",
   "feedbackForm_footerLink_contact",
-  "feedbackForm_footerLink_contact",
+  "feedbackForm_footerLink_support",
   "requestFeedback_header_text",
   "requestFeedback_personType_columnHeader",
   "personType_mp",
