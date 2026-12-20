@@ -1,24 +1,24 @@
-import { secureHeaders } from "hono/secure-headers";
-import { Hono } from "hono";
-import { languageDetector } from "hono/language";
-import { fallbackLocale, getLanguage, supportedLocales, t } from "./i18n.ts";
 import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";
-import { LoggedInLayout } from "./templates/loggedInLayout.tsx";
-import { logger } from "hono/logger";
 import { serveStatic } from "@hono/node-server/serve-static";
-import { jsxRenderer } from "hono/jsx-renderer";
+import { Hono } from "hono";
+import { compress } from "hono/compress";
 import { contextStorage } from "hono/context-storage";
-import { feedbackHandlers } from "./feedback/handlers.ts";
 import { defineHandler } from "hono/handler";
 import { html } from "hono/html";
-import { Layout } from "./templates/layout.tsx";
 import { HTTPException } from "hono/http-exception";
-import { createLogger } from "./log.ts";
+import { jsxRenderer } from "hono/jsx-renderer";
+import { languageDetector } from "hono/language";
+import { logger } from "hono/logger";
+import { secureHeaders } from "hono/secure-headers";
 import { currentUser, logout, needsAuth, setupAuth } from "./auth.ts";
-import { compress } from "hono/compress";
 import { parseConfig } from "./config.ts";
+import { feedbackHandlers } from "./feedback/handlers.ts";
 import { createPersister } from "./feedback/persistence.ts";
+import { fallbackLocale, getLanguage, supportedLocales, t } from "./i18n.ts";
+import { createLogger } from "./log.ts";
+import { Layout } from "./templates/layout.tsx";
+import { LoggedInLayout } from "./templates/loggedInLayout.tsx";
 
 parseConfig();
 createPersister();
@@ -53,29 +53,18 @@ app.use(
 
 // https://hono.dev/docs/getting-started/nodejs#serve-static-files
 // TODO this sucks
-app.use(
-  "/static/*",
-  serveStatic({ root: fileURLToPath(new URL("..", import.meta.url)) }),
-);
-app.use(
-  "/assets/*",
-  serveStatic({ root: fileURLToPath(new URL("../static", import.meta.url)) }),
-);
-app.use(
-  "/ui/*",
-  serveStatic({ root: fileURLToPath(new URL(".", import.meta.url)) }),
-);
+app.use("/static/*", serveStatic({ root: fileURLToPath(new URL("..", import.meta.url)) }));
+app.use("/assets/*", serveStatic({ root: fileURLToPath(new URL("../static", import.meta.url)) }));
+app.use("/ui/*", serveStatic({ root: fileURLToPath(new URL(".", import.meta.url)) }));
 
 app.get(
   "/",
-  defineHandler(needsAuth(), function (c) {
-    return c.redirect("/de");
-  }),
+  defineHandler(needsAuth(), (c) => c.redirect("/de")),
 );
 
 app.get(
   "/:lng",
-  defineHandler(needsAuth(), async function (c) {
+  defineHandler(needsAuth(), async (c) => {
     const user = await currentUser(c);
     return c.html(
       LoggedInLayout({
@@ -110,7 +99,7 @@ const server = serve(
     },
     port: 3000,
   },
-  function (info) {
+  (info) => {
     console.log("listening on", info.port);
   },
 );

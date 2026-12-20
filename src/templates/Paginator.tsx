@@ -1,7 +1,7 @@
 import { css, Style } from "hono/css";
-import type { Paginated } from "../lwdata/index.ts";
 import { Fragment } from "hono/jsx/jsx-runtime";
 import { t } from "../i18n.ts";
+import type { Paginated } from "../lwdata/index.ts";
 
 type Props = {
   url: URL;
@@ -31,12 +31,8 @@ export function Paginator({ url, paginated }: Props) {
     <Fragment>
       {style}
       <nav class="paginator">
-        {paginated.hasPrevious && (
-          <a href={prevUrl.href}>{t("paginator_previous_label")}</a>
-        )}
-        {paginated.hasNext && (
-          <a href={nextUrl.href}>{t("paginator_next_label")}</a>
-        )}
+        {paginated.hasPrevious && <a href={prevUrl.href}>{t("paginator_previous_label")}</a>}
+        {paginated.hasNext && <a href={nextUrl.href}>{t("paginator_next_label")}</a>}
       </nav>
     </Fragment>
   );

@@ -1,12 +1,9 @@
-import type { PropsWithChildren } from "hono/jsx";
-import { t, type SupportedLocale } from "../i18n.ts";
 import { html } from "hono/html";
+import type { PropsWithChildren } from "hono/jsx";
+import { type SupportedLocale, t } from "../i18n.ts";
 import { Layout } from "./layout.tsx";
 
-export function LoggedInLayout({
-  language,
-  children,
-}: PropsWithChildren<{ language: SupportedLocale }>) {
+export function LoggedInLayout({ language, children }: PropsWithChildren<{ language: SupportedLocale }>) {
   return Layout({
     lang: language,
     contentChildren: html`<div class="wrapper">

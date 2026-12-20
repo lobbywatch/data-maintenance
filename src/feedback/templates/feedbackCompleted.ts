@@ -1,5 +1,5 @@
-import { t } from "../../i18n.ts";
 import { html } from "hono/html";
+import { t } from "../../i18n.ts";
 
 export function FeedbackCompleted() {
   return html`<h1>${t("feedback_complete_header")}</h1>

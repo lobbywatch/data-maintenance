@@ -1,7 +1,7 @@
 import { Fragment } from "hono/jsx/jsx-runtime";
 import { t } from "../../i18n.ts";
-import type { FeedbackRequest } from "../schema.ts";
 import type { Person } from "../../lwdata/schema.ts";
+import type { FeedbackRequest } from "../schema.ts";
 
 type Props = {
   feedbackRequests: Array<{
@@ -12,10 +12,7 @@ type Props = {
   createRequestLink: string;
 };
 
-export function FeedbackRequestList({
-  feedbackRequests,
-  createRequestLink,
-}: Props) {
+export function FeedbackRequestList({ feedbackRequests, createRequestLink }: Props) {
   return (
     <Fragment>
       <h1>{t("feedbackRequests_headline")}</h1>
@@ -40,9 +37,7 @@ export function FeedbackRequestList({
                 <td>{request.person.firstName}</td>
                 <td>{request.person.lastName}</td>
                 <td>
-                  <a href={request.viewLink.href}>
-                    {t("feedbackRequests_viewLink_text")}
-                  </a>
+                  <a href={request.viewLink.href}>{t("feedbackRequests_viewLink_text")}</a>
                 </td>
               </tr>
             ))
@@ -50,9 +45,7 @@ export function FeedbackRequestList({
         </tbody>
       </table>
       <p>
-        <a href={createRequestLink}>
-          {t("feedbackRequests_createRequestLink_text")}
-        </a>
+        <a href={createRequestLink}>{t("feedbackRequests_createRequestLink_text")}</a>
       </p>
     </Fragment>
   );

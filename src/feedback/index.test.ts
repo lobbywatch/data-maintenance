@@ -1,18 +1,18 @@
-import { it, describe, beforeEach, type Mock } from "node:test";
+import * as assert from "node:assert/strict";
+import { beforeEach, describe, it, type Mock } from "node:test";
+import { ZodError } from "zod";
+import { setConfig } from "../config.ts";
+import type { Person } from "../lwdata/schema.ts";
 import {
   createFeedbackRequests,
-  parsePartialFeedback,
-  parseCompleteFeedback,
-  savePartialFeedback,
-  saveCompleteFeedback,
   generateRequestId,
   getRecipient,
+  parseCompleteFeedback,
+  parsePartialFeedback,
+  saveCompleteFeedback,
+  savePartialFeedback,
 } from "./index.ts";
-import * as assert from "node:assert/strict";
-import { ZodError } from "zod";
-import { feedbackRequestSchema, type FeedbackRequest } from "./schema.ts";
-import { setConfig } from "../config.ts";
-import { setMailer, type Mailer } from "./mail.ts";
+import { type Mailer, setMailer } from "./mail.ts";
 import {
   clearFeedbackRequests,
   getFeedbackRequest,
@@ -22,7 +22,7 @@ import {
   setPersister,
   type Versioned,
 } from "./persistence.ts";
-import type { Person } from "../lwdata/schema.ts";
+import { type FeedbackRequest, feedbackRequestSchema } from "./schema.ts";
 
 const defaultConfig = {
   base_url: "https://test.ch",
@@ -32,8 +32,7 @@ const defaultConfig = {
   oidc_server: "http://w.ch",
   oidc_client_id: "",
   oidc_client_secret: "",
-  oidc_auth_secret:
-    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  oidc_auth_secret: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   smtp_user: "",
   smtp_password: "",
 };
@@ -132,9 +131,7 @@ describe("createFeedbackRequests", () => {
         reqs.map((req) => req.data),
         expectedResult,
       );
-      assert.doesNotThrow(() =>
-        feedbackRequestSchema.array().parse(reqs.map((r) => r.data)),
-      );
+      assert.doesNotThrow(() => feedbackRequestSchema.array().parse(reqs.map((r) => r.data)));
     });
   }
 });
@@ -165,17 +162,13 @@ describe("sendFeedbackRequests", async () => {
       close(): void {
         //nop
       },
-      async send(): Promise<
-        { ok: true; messageId: string } | { ok: false; response: string }
-      > {
+      async send(): Promise<{ ok: true; messageId: string } | { ok: false; response: string }> {
         return { ok: true, messageId: "something" };
       },
     });
     setConfig(defaultConfig);
 
-    const { sendFeedbackRequests, createFeedbackRequests } = await import(
-      `./index.ts?${tc.name}`
-    );
+    const { sendFeedbackRequests, createFeedbackRequests } = await import(`./index.ts?${tc.name}`);
 
     // FIXME
     setPersister(new InMemoryPersister());

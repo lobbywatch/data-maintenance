@@ -1,9 +1,9 @@
+import type { Context } from "hono";
 import { getContext } from "hono/context-storage";
 import { MessageFormat } from "messageformat";
 import { DraftFunctions } from "messageformat/functions";
 import z from "zod";
 import { createLogger } from "./log.ts";
-import type { Context } from "hono";
 
 const log = createLogger("i18n");
 
@@ -96,10 +96,7 @@ const messagesDe: Array<[MessageKey, string]> = [
   ["tableHeader_firstName", "Vorname"],
   ["navTitle_feedback", "Rückmeldungen"],
   ["navTitle_logout", "Ausloggen"],
-  [
-    "feedbackForm_header_text",
-    "Interessenbindungen von {$firstName} {$lastName}",
-  ],
+  ["feedbackForm_header_text", "Interessenbindungen von {$firstName} {$lastName}"],
   ["feedbackForm_tableHeader_kind", "Art"],
   ["feedbackForm_tableHeader_function", "Funktion"],
   ["feedbackForm_tableHeader_organisationName", "Organisation"],
@@ -125,26 +122,14 @@ const messagesDe: Array<[MessageKey, string]> = [
   ["feedbackRequests_viewLink_text", "Anschauen"],
   ["feedbackRequests_createRequestLink_text", "Rückmeldung anfragen"],
   ["feedbackRequests_noRequests_text", "Keine Anfragen vorhanden"],
-  [
-    "feedback_already_completed_text",
-    "Diese Rückmeldungen können nicht mehr bearbeitet werden.",
-  ],
+  ["feedback_already_completed_text", "Diese Rückmeldungen können nicht mehr bearbeitet werden."],
   ["feedback_complete_header", "Danke"],
-  [
-    "feedback_complete_text",
-    "Wir haben Ihre Rückmeldungen erhalten. Sie können diesen Tab nun schliessen.",
-  ],
+  ["feedback_complete_text", "Wir haben Ihre Rückmeldungen erhalten. Sie können diesen Tab nun schliessen."],
   ["interests_compensation_payingMember", "Zahlendes Mitglied"],
   ["interests_compensation_volunteer", "Ehrenamtlich"],
   ["interests_compensation_paidUnknown", "Bezahlt, Betrag unbekannt"],
-  [
-    "interests_compensation_paid",
-    "Bezahlt, Betrag: {$amount :currency currency=CHF}",
-  ],
-  [
-    "interests_compensation_tooltip",
-    "Hier fehlen uns genauere Angaben, teile Sie diese doch mit uns",
-  ],
+  ["interests_compensation_paid", "Bezahlt, Betrag: {$amount :currency currency=CHF}"],
+  ["interests_compensation_tooltip", "Hier fehlen uns genauere Angaben, teile Sie diese doch mit uns"],
   ["logout_loginAgain_text", "Erneut einloggen"],
   ["requestFeedback_lastFeedback_columnHeader", "Autorisiert am"],
   ["feedback_simpleMemberships_sectionTitle", "Einfache Mitgliedschaften"],
@@ -160,14 +145,8 @@ const messagesDe: Array<[MessageKey, string]> = [
   ["interest_function_praesident", "Präsident:in"],
   ["interest_function_vizepraesident", "Vizepräsident:in"],
   ["interest_mainOccupation_hintText", "hauptberuflich"],
-  [
-    "createFeedbackRequest_sendToPerson_buttonText",
-    "Rückmeldung anfragen (echt jetzt)",
-  ],
-  [
-    "createFeedbackRequest_sendToActiveUser_buttonText",
-    "Rückmeldung anfragen (als Test an dich gesendet)",
-  ],
+  ["createFeedbackRequest_sendToPerson_buttonText", "Rückmeldung anfragen (echt jetzt)"],
+  ["createFeedbackRequest_sendToActiveUser_buttonText", "Rückmeldung anfragen (als Test an dich gesendet)"],
   ["feedbackForm_globalComment_header", "Allgemeiner Kommentar"],
   ["feedbackForm_noKnownInterests_text", "Keine erfasst oder bekannt"],
 
@@ -232,10 +211,7 @@ const translations = new Map<SupportedLocale, Map<MessageKey, string>>([
 ]);
 
 function prepareMessageFormats() {
-  const mfs = new Map<
-    SupportedLocale,
-    Map<MessageKey, MessageFormat<"number" | "datetime">>
-  >();
+  const mfs = new Map<SupportedLocale, Map<MessageKey, MessageFormat<"number" | "datetime">>>();
   for (const [lang, messages] of translations) {
     for (const [key, message] of messages) {
       if (!message) {
@@ -247,12 +223,7 @@ function prepareMessageFormats() {
         mfs.set(lang, new Map<MessageKey, MessageFormat>());
       }
       // @ts-expect-error ts still thinks the key might not exist
-      mfs
-        .get(lang)
-        .set(
-          key,
-          new MessageFormat([lang], message, { functions: DraftFunctions }),
-        );
+      mfs.get(lang).set(key, new MessageFormat([lang], message, { functions: DraftFunctions }));
     }
   }
   return mfs;
@@ -260,14 +231,9 @@ function prepareMessageFormats() {
 
 const messageFormats = prepareMessageFormats();
 
-export function t(
-  key: MessageKey,
-  params?: Parameters<MessageFormat["format"]>[0],
-): string {
+export function t(key: MessageKey, params?: Parameters<MessageFormat["format"]>[0]): string {
   const language = getLanguage(getContext());
-  const messageFormat =
-    messageFormats.get(language)?.get(key) ??
-    messageFormats.get(fallbackLocale)?.get(key);
+  const messageFormat = messageFormats.get(language)?.get(key) ?? messageFormats.get(fallbackLocale)?.get(key);
   if (!messageFormat) {
     throw new Error(`unknown message key: ${key}`);
   }

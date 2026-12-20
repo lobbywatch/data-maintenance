@@ -1,10 +1,10 @@
 import { css, Style } from "hono/css";
-import { t } from "../../i18n.ts";
-import type { Person } from "../../lwdata/schema.ts";
 import { Fragment } from "hono/jsx/jsx-runtime";
-import { dateTimeFormat } from "../../datetime.ts";
 import type { Config } from "../../config.ts";
+import { dateTimeFormat } from "../../datetime.ts";
+import { t } from "../../i18n.ts";
 import type { Paginated } from "../../lwdata/index.ts";
+import type { Person } from "../../lwdata/schema.ts";
 import { Paginator } from "../../templates/Paginator.tsx";
 
 type Props = {
@@ -14,12 +14,7 @@ type Props = {
   url: URL;
 };
 
-export function CreateFeedbackRequests({
-  action,
-  mps,
-  feedbackRecipient,
-  url,
-}: Props) {
+export function CreateFeedbackRequests({ action, mps, feedbackRecipient, url }: Props) {
   const style = css`
     .scroll-follower {
       position: fixed;
@@ -45,10 +40,7 @@ export function CreateFeedbackRequests({
               <tr>
                 <td>{mp.firstName}</td>
                 <td>{mp.lastName}</td>
-                <td>
-                  {mp.lastFeedbackAt &&
-                    dateTimeFormat.format(mp.lastFeedbackAt)}
-                </td>
+                <td>{mp.lastFeedbackAt && dateTimeFormat.format(mp.lastFeedbackAt)}</td>
                 <td>
                   <input type="hidden" name={`type_${mp.id}`} value={mp.type} />
                   <input type="checkbox" name="personIds" value={mp.id} />

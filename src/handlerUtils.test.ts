@@ -1,5 +1,5 @@
-import { it, describe } from "node:test";
 import * as assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import { formDataToRecord } from "./handlerUtils.ts";
 
 describe("formDataToRecord", () => {

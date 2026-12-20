@@ -1,9 +1,4 @@
-import {
-  createTransport,
-  type Mail,
-  type SMTPSentMessageInfo,
-  type SMTPTransportOptions,
-} from "nodemailer";
+import { createTransport, type Mail, type SMTPSentMessageInfo, type SMTPTransportOptions } from "nodemailer";
 
 import { config } from "../config.ts";
 import { createLogger } from "../log.ts";
@@ -20,9 +15,7 @@ export interface Mailer {
     subject: string;
     text: string;
     replyTo?: string | undefined;
-  }): Promise<
-    { ok: true; messageId: string } | { ok: false; response: string }
-  >;
+  }): Promise<{ ok: true; messageId: string } | { ok: false; response: string }>;
 }
 
 class ConsoleMailer implements Mailer {
@@ -44,9 +37,7 @@ class ConsoleMailer implements Mailer {
     subject: string;
     text: string;
     replyTo?: string;
-  }): Promise<
-    { ok: true; messageId: string } | { ok: false; response: string }
-  > {
+  }): Promise<{ ok: true; messageId: string } | { ok: false; response: string }> {
     this.#log.info("sent mail", { mail });
     return { ok: true, messageId: "" };
   }
@@ -80,9 +71,7 @@ class SMTPMailer implements Mailer {
     subject: string;
     text: string;
     replyTo?: string;
-  }): Promise<
-    { ok: true; messageId: string } | { ok: false; response: string }
-  > {
+  }): Promise<{ ok: true; messageId: string } | { ok: false; response: string }> {
     if (!this.#mailer) {
       throw new Error("mailer not ready");
     }
@@ -103,9 +92,7 @@ class SMTPMailer implements Mailer {
   }
 }
 
-export async function withMailer(
-  fn: (sendMail: Mailer["send"]) => Promise<void>,
-): Promise<void> {
+export async function withMailer(fn: (sendMail: Mailer["send"]) => Promise<void>): Promise<void> {
   const mailer = getMailer();
   mailer.open();
   log.debug("transport created");

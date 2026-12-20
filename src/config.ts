@@ -15,10 +15,7 @@ const configSchema = z.strictObject({
   smtp_user: z.string(),
   smtp_password: z.string(),
   mailer: z.enum(["smtp", "console"]).optional().default("console"),
-  feedback_recipient: z
-    .enum(["person", "currentUser"])
-    .optional()
-    .default("currentUser"),
+  feedback_recipient: z.enum(["person", "currentUser"]).optional().default("currentUser"),
   persistence: z.enum(["db", "memory"]).optional().default("memory"),
 });
 type ConfigIn = z.input<typeof configSchema>;
@@ -49,9 +46,7 @@ export function config(): Readonly<Config> {
 function obfuscatePasswords(config: Config) {
   return Object.fromEntries(
     Object.entries(config).map(([key, value]) =>
-      key.toLowerCase().includes("pass") ||
-      key.toLowerCase().includes("key") ||
-      key.toLowerCase().includes("secret")
+      key.toLowerCase().includes("pass") || key.toLowerCase().includes("key") || key.toLowerCase().includes("secret")
         ? [key, "***"]
         : [key, value],
     ),
