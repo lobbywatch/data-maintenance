@@ -94,8 +94,14 @@ export const createFeedbackRequestSchema = z.preprocess(
     if (Array.isArray(value.personIds)) {
       const persons = value.personIds
         .filter((id) => typeof id === "string")
-        .flatMap((id) => {
-          return hasPersonTypeKeys(id, value) ? [{ id, type: value[`type_${id}`] }] : [];
+        .map((id) => {
+          if (hasPersonTypeKeys(id, value)) {
+            return {
+              id,
+              type: value[`type_${id}`],
+            };
+          }
+          return undefined;
         });
 
       return { persons };
