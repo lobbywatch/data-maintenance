@@ -20,7 +20,7 @@
     "@hono/node-server": "2.1.13",
     "@hono/oidc-auth": "1.10.1",
     "hono": "5.0.4",
-    "kysely": "0.29.9",
+    "kysely": "0.29.10",
     "kysely-mariadb": "0.1.4",
     "mariadb": "3.5.6",
     "messageformat": "4.1.0",
