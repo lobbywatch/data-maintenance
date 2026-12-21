@@ -164,7 +164,7 @@ app.post(
         return c.notFound();
       }
       await savePartialFeedback(feedbackRequest, formDataToRecord(await c.req.formData()));
-      return c.redirect(`/${getLanguage(c)}/feedback/${c.req.param().requestId}/form`);
+      return c.redirect(`/${getLanguage(c)}/feedback/${c.req.param()["requestId"]}/form`);
     } catch (error) {
       console.error(error);
       return c.status(500);

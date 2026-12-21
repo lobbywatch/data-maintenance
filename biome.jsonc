@@ -17,12 +17,16 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "a11y": {
+        "useButtonType": "off"
+      },
+      "complexity": {
+        // https://github.com/biomejs/biome/issues/463
+        "useLiteralKeys": "off"
+      },
       "style": {
         "noDescendingSpecificity": "off",
         "noNonNullAssertion": "off"
-      },
-      "a11y": {
-        "useButtonType": "off"
       }
     }
   },
