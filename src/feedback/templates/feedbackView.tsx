@@ -23,9 +23,9 @@ export function FeedbackView({ interests, request, person }: Props) {
       <head>{tableStyle}</head>
       <h1>{t("feedbackView_header_text", person)}</h1>
       <h2>{t("feedback_mandates_sectionTitle")}</h2>
-      <Table interests={interests.mandates} request={request} />
+      <InterestTableReadOnly interests={interests.mandates} request={request} />
       <h2>{t("feedback_simpleMemberships_sectionTitle")}</h2>
-      <Table interests={interests.memberships} request={request} />
+      <InterestTableReadOnly interests={interests.memberships} request={request} />
       <h2>{t("feedbackForm_globalComment_header")}</h2>
       <blockquote>{request.data.state !== "sent" ? request.data.formData?.comment : ""}</blockquote>
     </Fragment>
@@ -73,13 +73,17 @@ const tableStyle = (
         border-left: thick solid var(--lw-problem-color);
         border-right: thick solid var(--lw-problem-color);
       }
-      td.ok {
+
+      td.ok span {
         background-color: var(--lw-success-color);
         text-align: center;
+        padding: var(--lw-space-xs);
       }
-      td.wrong {
+
+      td.wrong span {
         background-color: var(--lw-problem-color);
         text-align: center;
+        padding: var(--lw-space-xs);
       }
     `}
   </Style>
@@ -90,14 +94,14 @@ type TableProps = {
   request: Versioned<FeedbackRequest>;
 };
 
-function Table({ interests, request }: TableProps) {
+export function InterestTableReadOnly({ interests, request }: TableProps) {
   if (interests.length === 0) {
     return <p>{t("feedbackForm_noKnownInterests_text")}</p>;
   }
 
   return (
     <Fragment>
-      <head>{tableStyle}</head>
+      {tableStyle}
       <table>
         <thead>
           <tr>
@@ -112,7 +116,9 @@ function Table({ interests, request }: TableProps) {
             return (
               <tr>
                 {InterestTableCommonColumns(interest)}
-                <td class={saved.response}>{saved.response && t(`feedback_response_${saved.response}`)}</td>
+                <td class={saved.response}>
+                  {saved.response && <span>{t(`feedback_response_${saved.response}`)}</span>}
+                </td>
                 <td>{saved.comment}</td>
               </tr>
             );

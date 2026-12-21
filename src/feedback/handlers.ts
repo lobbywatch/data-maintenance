@@ -6,7 +6,7 @@ import z from "zod";
 import { currentUser, needsAuth } from "../auth.ts";
 import { config } from "../config.ts";
 import { formDataToRecord } from "../handlerUtils.ts";
-import { getLanguage } from "../i18n.ts";
+import { getLanguage, t } from "../i18n.ts";
 import { getActivePersons, getInterests, getPerson } from "../lwdata/index.ts";
 import { Layout } from "../templates/layout.tsx";
 import { LoggedInLayout } from "../templates/loggedInLayout.tsx";
@@ -20,11 +20,12 @@ import {
 import { getFeedbackRequest, getFeedbackRequests } from "./persistence.ts";
 import { isCompleted, isFailed, isNew, isPartial, isSent, stringToNumber } from "./schema.ts";
 import { CreateFeedbackRequests } from "./templates/createFeedbackRequests.tsx";
-import { FeedbackAlreadyCompleted } from "./templates/feedbackAlreadyCompleted.ts";
+import { CompletedFeedbackView } from "./templates/completedFeedbackView.tsx";
 import { FeedbackCompleted } from "./templates/feedbackCompleted.ts";
 import { FeedbackForm } from "./templates/feedbackForm.tsx";
 import { FeedbackRequestList } from "./templates/feedbackRequestList.tsx";
 import { FeedbackView } from "./templates/feedbackView.tsx";
+import { PublicFormLayout } from "./templates/publicFormLayout.tsx";
 
 const app = new Hono();
 export const feedbackHandlers = app;
@@ -79,10 +80,18 @@ app.get(
     }
 
     if (isCompleted(feedbackRequest)) {
+      const interests = await getInterests(feedbackRequest.data.personId);
+      const person = await getPerson(feedbackRequest.data.personId, feedbackRequest.data.personType);
+      const year = feedbackRequest.data.createdAt.getFullYear().toString();
       return c.render(
-        Layout({
+        PublicFormLayout({
           lang: getLanguage(c),
-          contentChildren: FeedbackAlreadyCompleted(),
+          headerChildren: html`<h1>${t("feedbackForm_header_title", { year })}</h1>`,
+          contentChildren: CompletedFeedbackView({
+            interests,
+            request: feedbackRequest,
+            person,
+          }),
         }),
       );
     } else if (isNew(feedbackRequest) || isFailed(feedbackRequest)) {
@@ -90,9 +99,11 @@ app.get(
     } else if (isSent(feedbackRequest) || isPartial(feedbackRequest)) {
       const interests = await getInterests(feedbackRequest.data.personId);
       const person = await getPerson(feedbackRequest.data.personId, feedbackRequest.data.personType);
+      const year = feedbackRequest.data.createdAt.getFullYear().toString();
       return c.render(
-        Layout({
+        PublicFormLayout({
           lang: getLanguage(c),
+          headerChildren: html`<h1>${t("feedbackForm_header_title", { year })}</h1>`,
           contentChildren: FeedbackForm({
             request: feedbackRequest,
             interests,

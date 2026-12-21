@@ -3,9 +3,9 @@ import { Fragment } from "hono/jsx/jsx-runtime";
 import { t } from "../../i18n.ts";
 import type { Interest, Person } from "../../lwdata/schema.ts";
 import { getSavedResponse } from "../index.ts";
+import { commonTableStyle, InterestTableCommonColumns, InterestTableCommonHeaderColumns } from "./feedbackView.tsx";
 import type { Versioned } from "../persistence.ts";
 import type { PartialFeedbackRequest, SentFeedbackRequest } from "../schema.ts";
-import { commonTableStyle, InterestTableCommonColumns, InterestTableCommonHeaderColumns } from "./feedbackView.tsx";
 
 const style = (
   <Style>
@@ -13,9 +13,7 @@ const style = (
       :root {
         --lw-header-height: 22vh;
         --lw-footer-height: 15vh;
-        --lw-form-height: calc(
-          100vh - var(--lw-header-height) - var(--lw-footer-height)
-        );
+        --lw-form-height: calc(100vh - var(--lw-header-height) - var(--lw-footer-height));
       }
 
       body {
@@ -115,80 +113,39 @@ export function FeedbackForm({ interests, completeAction, saveAction, request, p
     "https://daten.lobbywatch.ch",
   );
 
-  // make it a string because messageformat ignores useGrouping=false
-  // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat#usegrouping
-  const year = new Date(request.data.createdAt).getFullYear().toString();
-
   return (
     <Fragment>
-      <head>
-        {style}
-        <script src="/ui/form.js"></script>
-      </head>
-      <header>
-        <img width={199} heigh={40} src="/assets/logo.png" alt="" />
-        <h1>
-          {t("feedbackForm_header_title", {
-            year,
-          })}
-        </h1>
-      </header>
-      <main>
-        <h2>
-          {t("feedbackForm_header_text", {
-            firstName: person.firstName,
-            lastName: person.lastName,
-          })}
-        </h2>
-        <a class="profileLink" href={lwProfileUrl.href} target="_blank" rel="noopener">
-          {t("feedbackForm_profileLink_text")}
-        </a>
-        <form method="post">
-          <input type="hidden" name="version" value={request.version ?? ""} />
-          <h3>{t("feedback_mandates_sectionTitle")}</h3>
-          <Table interests={interests.mandates} request={request} />
-          <h3>{t("feedback_simpleMemberships_sectionTitle")}</h3>
-          <Table interests={interests.memberships} request={request} />
-          <h3>{t("feedbackForm_globalComment_header")}</h3>
-          <div class="formControl vertical">
-            <label for="comment_global">{t("feedbackForm_globalComment_label")}</label>
-            <textarea id="comment_global" name="comment_global" cols={80} rows={10}>
-              {request.data.state === "partial" ? request.data.formData.comment : ""}
-            </textarea>
-          </div>
-          <div class="formButtons">
-            <button formaction={completeAction}>{t("feedbackForm_completeButton_label")}</button>
-            <button formnovalidate formaction={saveAction}>
-              {t("feedbackForm_saveButton_label")}
-            </button>
-          </div>
-        </form>
-      </main>
-      <footer>
-        <h3>{t("feedbackForm_footer_title")}</h3>
-        <ul>
-          <li>
-            <a target="_blank" href="https://lobbywatch.ch/ueber-uns/" rel="noopener">
-              {t("feedbackForm_footerLink_about")}
-            </a>
-          </li>
-          <li>
-            <a target="_blank" href="https://lobbywatch.ch/#newsletter" rel="noopener">
-              {t("feedbackForm_footerLink_newsletter")}
-            </a>
-          </li>
-          <li>
-            <a target="_blank" href="https://lobbywatch.ch/kontakt/" rel="noopener">
-              {t("feedbackForm_footerLink_contact")}
-            </a>
-          </li>
-          <li>
-            <a target="_blank" href="https://lobbywatch.ch/spenden/" rel="noopener">
-              {t("feedbackForm_footerLink_support")}
-            </a>
-          </li>
-        </ul>
-      </footer>
+      <script src="/ui/form.js"></script>
+      {style}
+      <h2>
+        {t("feedbackForm_header_text", {
+          firstName: person.firstName,
+          lastName: person.lastName,
+        })}
+      </h2>
+      <a class="profileLink" href={lwProfileUrl.href} rel="noopener" target="_blank">
+        {t("feedbackForm_profileLink_text")}
+      </a>
+      <form method="post">
+        <input type="hidden" name="version" value={request.version ?? ""} />
+        <h3>{t("feedback_mandates_sectionTitle")}</h3>
+        <Table interests={interests.mandates} request={request} />
+        <h3>{t("feedback_simpleMemberships_sectionTitle")}</h3>
+        <Table interests={interests.memberships} request={request} />
+        <h3>{t("feedbackForm_globalComment_header")}</h3>
+        <div class="formControl vertical">
+          <label for="comment_global">{t("feedbackForm_globalComment_label")}</label>
+          <textarea id="comment_global" name="comment_global" cols={80} rows={10}>
+            {request.data.state === "partial" ? request.data.formData.comment : ""}
+          </textarea>
+        </div>
+        <div class="formButtons">
+          <button formaction={completeAction}>{t("feedbackForm_completeButton_label")}</button>
+          <button formnovalidate formaction={saveAction}>
+            {t("feedbackForm_saveButton_label")}
+          </button>
+        </div>
+      </form>
     </Fragment>
   );
 }

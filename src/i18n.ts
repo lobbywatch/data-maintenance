@@ -86,6 +86,7 @@ const messageKeys = [
   "personType_lobbyist",
   "requestFeedback_lastFeedback_sendRequest",
   "requestFeedback_checkbox_label",
+  "completedFeedbackView_printButton_text",
 ] as const;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -174,6 +175,7 @@ const messagesDe: Array<[MessageKey, string]> = [
   ["personType_lobbyist", "Lobbyist:in"],
   ["requestFeedback_lastFeedback_sendRequest", "Anfragen"],
   ["requestFeedback_checkbox_label", "Anfragen"],
+  ["completedFeedbackView_printButton_text", "Ihre Rückmeldungen ausdrucken"],
 ];
 
 const messagesFr: Array<[MessageKey, string]> = [

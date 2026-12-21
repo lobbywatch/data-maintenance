@@ -8,6 +8,7 @@
 
   --lw-border-radius: 0.5rem;
 
+  --lw-space-xs: var(--s0);
   --lw-space-s: var(--s1);
   --lw-space-m: var(--s2);
   --lw-space-l: var(--s3);
