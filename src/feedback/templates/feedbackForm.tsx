@@ -171,7 +171,7 @@ function Table({ interests, request }: TableProps) {
 
   return (
     <Fragment>
-      <head>{tableStyle}</head>
+      {tableStyle}
       <table>
         <thead>
           <tr>

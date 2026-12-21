@@ -20,7 +20,7 @@ type Props = {
 export function FeedbackView({ interests, request, person }: Props) {
   return (
     <Fragment>
-      <head>{tableStyle}</head>
+      {tableStyle}
       <h1>{t("feedbackView_header_text", person)}</h1>
       <h2>{t("feedback_mandates_sectionTitle")}</h2>
       <InterestTableReadOnly interests={interests.mandates} request={request} />
