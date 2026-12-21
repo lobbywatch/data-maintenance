@@ -38,5 +38,8 @@
         "organizeImports": "on"
       }
     }
+  },
+  "javascript": {
+    "experimentalEmbeddedSnippetsEnabled": true
   }
 }
