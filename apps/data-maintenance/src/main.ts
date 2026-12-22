@@ -82,7 +82,8 @@ app.get(
     return c.html(
       Layout({
         lang: getLanguage(c),
-        contentChildren: html`<a href="/">${t("logout_loginAgain_text")}</a>`,
+        contentChildren: html`<a
+          href="/apps/data-maintenance/static">${t("logout_loginAgain_text")}</a>`,
       }),
     );
   }),

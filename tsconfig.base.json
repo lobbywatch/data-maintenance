@@ -1,5 +1,7 @@
 {
   "compilerOptions": {
+    "composite": true,
+
     "module": "nodenext",
     "skipLibCheck": true,
 

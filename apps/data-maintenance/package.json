@@ -1,0 +1,50 @@
+{
+  "name": "@lobbywatch/data-management",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "=== BUILD ===": "",
+    "build": "tsc --build",
+    "clean:build": "rm -rf build",
+    "dist": "./scripts/dist.sh",
+    "clean:dist": "rm -rf dist",
+    "=== DEV ===": "",
+    "dev": "npm run build && concurrently -p \"{name}\" --pad-prefix \"npm:dev:*\"",
+    "dev:build": "tsc --build --watch --preserveWatchOutput",
+    "dev:server": "node --env-file=.env --env-file-if-exists=.env.local --watch-preserve-output --watch-path build build/main.js",
+    "=== LINT ===": "",
+    "lint": "concurrently -p \"{name}\" --pad-prefix \"npm:lint:*\"",
+    "lint:audit": "npm audit --omit=dev",
+    "lint:format": "biome format",
+    "lint:static": "biome lint",
+    "lint:ts": "tsc --build --noEmit",
+    "=== TEST ===": "",
+    "test": "concurrently -p \"{name}\" --pad-prefix \"npm:test:*\"",
+    "test:unit": "npm run build && node --experimental-test-module-mocks --test 'build/**/*.test.js'",
+    "watch:test:unit": "npm run build && concurrently \"npm:dev:build\" \"node --experimental-test-module-mocks --test --watch 'build/**/*.test.js'\"",
+    "=== UTILITIES ===": "",
+    "clean": "concurrently -p \"{name}\" --pad-prefix \"npm:clean:*\"",
+    "format": "biome format --write"
+  },
+  "dependencies": {
+    "@hono/node-server": "*",
+    "@hono/oidc-auth": "*",
+    "hono": "*",
+    "kysely": "*",
+    "kysely-mariadb": "*",
+    "mariadb": "*",
+    "messageformat": "*",
+    "nodemailer": "*",
+    "oauth4webapi": "*",
+    "winston": "*",
+    "zod": "*"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "*",
+    "@types/node": "*",
+    "concurrently": "*",
+    "globals": "*",
+    "typescript": "*"
+  }
+}

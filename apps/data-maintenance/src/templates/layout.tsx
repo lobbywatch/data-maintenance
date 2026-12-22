@@ -12,15 +12,16 @@ export function Layout({
   headChildren?: JSX.Element[] | HtmlEscapedString | Promise<HtmlEscapedString>;
   contentChildren: JSX.Element[] | HtmlEscapedString | Promise<HtmlEscapedString>;
 }) {
-  return html`<html lang=${lang}>
+  return html`
+    <html lang=${lang}>
     <head>
       <title>Lobbywatch Datenpflege</title>
       <meta name="viewport" content="width=device-width" />
-      <link rel="stylesheet" href="/static/style.css" />
+      <link rel="stylesheet" href="/apps/data-maintenance/staticcss" />
       ${headChildren}
     </head>
     <body>
-      ${contentChildren}
+    ${contentChildren}
     </body>
-  </html>`;
+    </html>`;
 }

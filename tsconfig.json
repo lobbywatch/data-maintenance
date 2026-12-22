@@ -1,13 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
-  "compilerOptions": {
-    "rootDir": "./src",
-    "outDir": "./dist",
-
-    "types": ["node"],
-    "lib": ["esnext"],
-
-    "jsx": "react-jsx",
-    "jsxImportSource": "hono/jsx"
-  }
+  "files": [],
+  "references": [{ "path": "./apps/data-maintenance" }]
 }
