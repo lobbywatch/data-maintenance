@@ -7,7 +7,7 @@
     "=== BUILD ===": "",
     "build": "tsc --build",
     "clean:build": "rm -rf build",
-    "dist": "tsc -p tsconfig.dist.json",
+    "dist": "./scripts/dist.sh",
     "clean:dist": "rm -rf dist",
     "=== DEV ===": "",
     "dev": "npm run build && concurrently -p \"{name}\" --pad-prefix \"npm:dev:*\"",
