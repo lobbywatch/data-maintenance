@@ -3,29 +3,29 @@ import { Hono } from "hono";
 import { defineHandler } from "hono/handler";
 import { html } from "hono/html";
 import z from "zod";
-import { currentUser, needsAuth } from "../auth.ts";
-import { config } from "../config.ts";
-import { formDataToRecord } from "../handlerUtils.ts";
-import { getLanguage, t } from "../i18n.ts";
-import { getActivePersons, getInterests, getPerson } from "../lwdata/index.ts";
-import { Layout } from "../templates/layout.tsx";
-import { LoggedInLayout } from "../templates/loggedInLayout.tsx";
+import { currentUser, needsAuth } from "../auth.js";
+import { config } from "../config.js";
+import { formDataToRecord } from "../handlerUtils.js";
+import { getLanguage, t } from "../i18n.js";
+import { getActivePersons, getInterests, getPerson } from "../lwdata/index.js";
+import { Layout } from "../templates/layout.js";
+import { LoggedInLayout } from "../templates/loggedInLayout.js";
 import {
   createFeedbackRequests,
   createViewLink,
   saveCompleteFeedback,
   savePartialFeedback,
   sendFeedbackRequests,
-} from "./index.ts";
-import { getFeedbackRequest, getFeedbackRequests } from "./persistence.ts";
-import { isCompleted, isFailed, isNew, isPartial, isSent, stringToNumber } from "./schema.ts";
-import { CreateFeedbackRequests } from "./templates/createFeedbackRequests.tsx";
-import { CompletedFeedbackView } from "./templates/completedFeedbackView.tsx";
-import { FeedbackCompleted } from "./templates/feedbackCompleted.ts";
-import { FeedbackForm } from "./templates/feedbackForm.tsx";
-import { FeedbackRequestList } from "./templates/feedbackRequestList.tsx";
-import { FeedbackView } from "./templates/feedbackView.tsx";
-import { PublicFormLayout } from "./templates/publicFormLayout.tsx";
+} from "./index.js";
+import { getFeedbackRequest, getFeedbackRequests } from "./persistence.js";
+import { isCompleted, isFailed, isNew, isPartial, isSent, stringToNumber } from "./schema.js";
+import { CompletedFeedbackView } from "./templates/completedFeedbackView.js";
+import { CreateFeedbackRequests } from "./templates/createFeedbackRequests.js";
+import { FeedbackCompleted } from "./templates/feedbackCompleted.js";
+import { FeedbackForm } from "./templates/feedbackForm.js";
+import { FeedbackRequestList } from "./templates/feedbackRequestList.js";
+import { FeedbackView } from "./templates/feedbackView.js";
+import { PublicFormLayout } from "./templates/publicFormLayout.js";
 
 const app = new Hono();
 export const feedbackHandlers = app;

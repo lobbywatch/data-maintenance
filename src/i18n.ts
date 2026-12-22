@@ -3,7 +3,7 @@ import { getContext } from "hono/context-storage";
 import { MessageFormat } from "messageformat";
 import { DraftFunctions } from "messageformat/functions";
 import z from "zod";
-import { createLogger } from "./log.ts";
+import { createLogger } from "./log.js";
 
 const log = createLogger("i18n");
 

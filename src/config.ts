@@ -1,5 +1,5 @@
 import z from "zod";
-import { createLogger } from "./log.ts";
+import { createLogger } from "./log.js";
 
 const log = createLogger("config");
 

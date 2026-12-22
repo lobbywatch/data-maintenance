@@ -1,7 +1,7 @@
 import { html } from "hono/html";
 import type { PropsWithChildren } from "hono/jsx";
-import { type SupportedLocale, t } from "../i18n.ts";
-import { Layout } from "./layout.tsx";
+import { type SupportedLocale, t } from "../i18n.js";
+import { Layout } from "./layout.js";
 
 export function LoggedInLayout({ language, children }: PropsWithChildren<{ language: SupportedLocale }>) {
   return Layout({

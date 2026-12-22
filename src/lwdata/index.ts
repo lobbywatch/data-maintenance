@@ -1,9 +1,9 @@
 import { Kysely } from "kysely";
 import { MariadbDialect } from "kysely-mariadb";
 import mariadb from "mariadb";
-import { config } from "../config.ts";
-import { type Compsensation, type Interest, interestSchema, type Person, personSchema } from "./schema.ts";
-import type { Database, DbPerson } from "./types.ts";
+import { config } from "../config.js";
+import { type Compsensation, type Interest, interestSchema, type Person, personSchema } from "./schema.js";
+import type { Database, DbPerson } from "./types.js";
 
 export type Paginated<T = unknown> = {
   data: T;

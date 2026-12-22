@@ -7,8 +7,8 @@
   "type": "module",
   "main": "main.ts",
   "scripts": {
-    "test:unit": "node --experimental-test-module-mocks --test './src/**/*.test.ts'",
-    "test:unit:watch": "node --experimental-test-module-mocks --watch --test './src/**/*.test.ts'",
+    "test:unit": "npm run tc && node --experimental-test-module-mocks --test './dist/**/*.test.js'",
+    "test:unit:watch": "npm run tc && concurrently \"npm:dev:build\" \"node --experimental-test-module-mocks --watch --test './dist/**/*.test.js'\"",
     "fmt": "biome format --write",
     "fmt:check": "biome format",
     "dev": "npm run tc && concurrently -p \"{name}\" --pad-prefix \"npm:dev:*\"",

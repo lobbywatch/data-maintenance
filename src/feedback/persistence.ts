@@ -1,9 +1,9 @@
 import type { Kysely } from "kysely";
-import { config } from "../config.ts";
-import { createLogger } from "../log.ts";
-import { db } from "../lwdata/index.ts";
-import type { Database } from "../lwdata/types.ts";
-import { dbRowToObjCodec, type FeedbackRequest, feedbackRequestSchema } from "./schema.ts";
+import { config } from "../config.js";
+import { createLogger } from "../log.js";
+import { db } from "../lwdata/index.js";
+import type { Database } from "../lwdata/types.js";
+import { dbRowToObjCodec, type FeedbackRequest, feedbackRequestSchema } from "./schema.js";
 
 const log = createLogger("persistence");
 

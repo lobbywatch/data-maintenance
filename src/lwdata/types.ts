@@ -1,6 +1,6 @@
 import type { Generated, Insertable, Selectable, Updateable } from "kysely";
-import type { FeedbackRequestTable } from "../feedback/schema.ts";
-import type { Interest } from "./schema.ts";
+import type { FeedbackRequestTable } from "../feedback/schema.js";
+import type { Interest } from "./schema.js";
 
 export interface Database {
   parlamentarier: PersonTable;

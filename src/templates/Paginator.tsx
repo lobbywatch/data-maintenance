@@ -1,7 +1,7 @@
 import { css, Style } from "hono/css";
 import { Fragment } from "hono/jsx/jsx-runtime";
-import { t } from "../i18n.ts";
-import type { Paginated } from "../lwdata/index.ts";
+import { t } from "../i18n.js";
+import type { Paginated } from "../lwdata/index.js";
 
 type Props = {
   url: URL;

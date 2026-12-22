@@ -1,6 +1,6 @@
 import * as assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { formDataToRecord } from "./handlerUtils.ts";
+import { formDataToRecord } from "./handlerUtils.js";
 
 describe("formDataToRecord", () => {
   it("must aggregate multi-value form fields", () => {

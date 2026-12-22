@@ -1,15 +1,15 @@
 import { css, Style } from "hono/css";
 import { Fragment, type JSX } from "hono/jsx/jsx-runtime";
-import { t } from "../../i18n.ts";
-import type { Interest, Person } from "../../lwdata/schema.ts";
-import { getSavedResponse } from "../index.ts";
-import type { Versioned } from "../persistence.ts";
+import { t } from "../../i18n.js";
+import type { Interest, Person } from "../../lwdata/schema.js";
+import { getSavedResponse } from "../index.js";
+import type { Versioned } from "../persistence.js";
 import type {
   CompletedFeedbackRequest,
   FeedbackRequest,
   PartialFeedbackRequest,
   SentFeedbackRequest,
-} from "../schema.ts";
+} from "../schema.js";
 
 type Props = {
   interests: { mandates: Array<Interest>; memberships: Array<Interest> };

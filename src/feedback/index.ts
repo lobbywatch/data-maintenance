@@ -2,13 +2,13 @@ import { randomBytes } from "node:crypto";
 import { Readable } from "node:stream";
 import { MessageFormat } from "messageformat";
 import { DraftFunctions } from "messageformat/functions";
-import type { User } from "../auth.ts";
-import { config } from "../config.ts";
-import { createLogger } from "../log.ts";
-import { getPerson } from "../lwdata/index.ts";
-import type { Interest, Person } from "../lwdata/schema.ts";
-import { withMailer } from "./mail.ts";
-import { saveFeedback, type Versioned } from "./persistence.ts";
+import type { User } from "../auth.js";
+import { config } from "../config.js";
+import { createLogger } from "../log.js";
+import { getPerson } from "../lwdata/index.js";
+import type { Interest, Person } from "../lwdata/schema.js";
+import { withMailer } from "./mail.js";
+import { saveFeedback, type Versioned } from "./persistence.js";
 import {
   type CompleteFeedback,
   completeFeedbackSchema,
@@ -19,7 +19,7 @@ import {
   type PartialFeedback,
   partialFeedbackSchema,
   preprocessFormData,
-} from "./schema.ts";
+} from "./schema.js";
 
 const log = createLogger("feedback");
 const TEMPLATES: Record<Person["type"], Record<Person["contactLanguage"], { subject: string; body: string }>> = {
