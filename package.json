@@ -11,7 +11,7 @@
     "test:unit:watch": "node --experimental-test-module-mocks --watch --test './src/**/*.test.ts'",
     "fmt": "biome format --write",
     "fmt:check": "biome format",
-    "dev": "node --import=tsx --env-file .env --watch-path src src/main.ts",
+    "dev": "node --import=tsx --env-file=.env --env-file-if-exists=.env.local --watch-path src src/main.ts",
     "tc": "tsc",
     "tc:watch": "tsc --watch",
     "lint": "biome lint"
