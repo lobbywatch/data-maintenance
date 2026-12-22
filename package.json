@@ -1,25 +1,28 @@
 {
-  "name": "@lobbywatch/data-management",
+  "name": "lobbywatch",
+  "private": true,
   "version": "1.0.0",
-  "description": "",
-  "license": "ISC",
-  "author": "",
   "type": "module",
-  "main": "main.ts",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "test:unit": "npm run tc && node --experimental-test-module-mocks --test './dist/**/*.test.js'",
-    "test:unit:watch": "npm run tc && concurrently \"npm:dev:build\" \"node --experimental-test-module-mocks --watch --test './dist/**/*.test.js'\"",
-    "fmt": "biome format --write",
-    "fmt:check": "biome format",
-    "dev": "npm run tc && concurrently -p \"{name}\" --pad-prefix \"npm:dev:*\"",
-    "dev:build": "tsc --watch",
-    "dev:server": "node --env-file=.env --env-file-if-exists=.env.local --watch-preserve-output --watch-path dist dist/main.js",
-    "tc": "tsc",
-    "lint": "biome lint"
+    "build": "ls apps | sed 's|.*|-p=\"&\" \"npm run build --prefix=apps/&\" |' | tr -d '\\n' | xargs concurrently",
+    "dist": "ls apps | sed 's|.*|-p=\"&\" \"npm run dist --prefix=apps/&\" |' | tr -d '\\n' | xargs concurrently",
+    "dev": "ls apps | sed 's|.*|-p=\"&\" \"npm run dev --prefix=apps/&\" |' | tr -d '\\n' | xargs concurrently",
+    "lint": "ls apps | sed 's|.*|-p=\"&\" \"npm run lint --prefix=apps/&\" |' | tr -d '\\n' | xargs concurrently",
+    "test": "ls apps | sed 's|.*|-p=\"&\" \"npm run test --prefix=apps/&\" |' | tr -d '\\n' | xargs concurrently",
+    "clean": "ls apps | sed 's|.*|-p=\"&\" \"npm run clean --prefix=apps/&\" |' | tr -d '\\n' | xargs concurrently",
+    "format": "ls apps | sed 's|.*|-p=\"&\" \"npm run format --prefix=apps/&\" |' | tr -d '\\n' | xargs concurrently"
   },
   "dependencies": {
+    "@biomejs/biome": "2.6.11",
     "@hono/node-server": "2.1.13",
     "@hono/oidc-auth": "1.10.1",
+    "@types/node": "26.6.12",
+    "concurrently": "^10.1.0",
+    "globals": "^17.15.0",
     "hono": "5.0.4",
     "kysely": "0.29.10",
     "kysely-mariadb": "0.1.4",
@@ -27,14 +30,8 @@
     "messageformat": "4.1.0",
     "nodemailer": "10.6.10",
     "oauth4webapi": "3.8.9",
+    "typescript": "7.1.2",
     "winston": "3.19.0",
     "zod": "4.6.7"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "2.6.11",
-    "@types/node": "26.6.12",
-    "concurrently": "^10.1.0",
-    "globals": "^17.15.0",
-    "typescript": "7.1.2"
   }
 }
