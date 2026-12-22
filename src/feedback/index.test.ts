@@ -1,8 +1,8 @@
 import * as assert from "node:assert/strict";
 import { beforeEach, describe, it, type Mock } from "node:test";
 import { ZodError } from "zod";
-import { setConfig } from "../config.ts";
-import type { Person } from "../lwdata/schema.ts";
+import { setConfig } from "../config.js";
+import type { Person } from "../lwdata/schema.js";
 import {
   createFeedbackRequests,
   generateRequestId,
@@ -11,8 +11,8 @@ import {
   parsePartialFeedback,
   saveCompleteFeedback,
   savePartialFeedback,
-} from "./index.ts";
-import { type Mailer, setMailer } from "./mail.ts";
+} from "./index.js";
+import { type Mailer, setMailer } from "./mail.js";
 import {
   clearFeedbackRequests,
   getFeedbackRequest,
@@ -21,8 +21,8 @@ import {
   saveFeedback,
   setPersister,
   type Versioned,
-} from "./persistence.ts";
-import { type FeedbackRequest, feedbackRequestSchema } from "./schema.ts";
+} from "./persistence.js";
+import { type FeedbackRequest, feedbackRequestSchema } from "./schema.js";
 
 const defaultConfig = {
   base_url: "https://test.ch",
@@ -143,7 +143,7 @@ describe("sendFeedbackRequests", async () => {
   });
 
   it("must send one mail per request", async (tc) => {
-    tc.mock.module("../lwdata/index.ts", {
+    tc.mock.module("../lwdata/index.js", {
       exports: {
         db: tc.mock.fn(),
         getPerson: (id: number) => {
@@ -168,7 +168,7 @@ describe("sendFeedbackRequests", async () => {
     });
     setConfig(defaultConfig);
 
-    const { sendFeedbackRequests, createFeedbackRequests } = await import(`./index.ts?${tc.name}`);
+    const { sendFeedbackRequests, createFeedbackRequests } = await import(`./index.js?${tc.name}`);
 
     // FIXME
     setPersister(new InMemoryPersister());
@@ -199,7 +199,7 @@ describe("sendFeedbackRequests", async () => {
   });
 
   it("must not send mail for states other than new", async (tc) => {
-    tc.mock.module("../lwdata/index.ts", {
+    tc.mock.module("../lwdata/index.js", {
       exports: {
         db: tc.mock.fn(),
         getPerson: () => Promise.resolve({ type: "mp", contactLanguage: "de" }),
@@ -218,7 +218,7 @@ describe("sendFeedbackRequests", async () => {
     setMailer(mockMailer);
     setConfig(defaultConfig);
 
-    const { sendFeedbackRequests } = await import(`./index.ts?${tc.name}`);
+    const { sendFeedbackRequests } = await import(`./index.js?${tc.name}`);
 
     // FIXME
     setPersister(new InMemoryPersister());

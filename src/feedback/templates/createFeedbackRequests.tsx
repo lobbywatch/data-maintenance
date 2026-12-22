@@ -1,11 +1,11 @@
 import { css, Style } from "hono/css";
 import { Fragment } from "hono/jsx/jsx-runtime";
-import type { Config } from "../../config.ts";
-import { dateTimeFormat } from "../../datetime.ts";
-import { t } from "../../i18n.ts";
-import type { Paginated } from "../../lwdata/index.ts";
-import type { Person } from "../../lwdata/schema.ts";
-import { Paginator } from "../../templates/Paginator.tsx";
+import type { Config } from "../../config.js";
+import { dateTimeFormat } from "../../datetime.js";
+import { t } from "../../i18n.js";
+import type { Paginated } from "../../lwdata/index.js";
+import type { Person } from "../../lwdata/schema.js";
+import { Paginator } from "../../templates/Paginator.js";
 
 type Props = {
   action: string;

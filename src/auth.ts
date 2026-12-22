@@ -2,7 +2,7 @@ import { getAuth, initOidcAuthMiddleware, oidcAuthMiddleware, revokeSession, set
 import type { Context, Hono } from "hono";
 import { defineMiddleware } from "hono/handler";
 import { ClientSecretPost } from "oauth4webapi";
-import { config } from "./config.ts";
+import { config } from "./config.js";
 
 export function setupAuth(app: Hono) {
   app.use(

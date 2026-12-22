@@ -1,7 +1,7 @@
 import { createTransport, type Mail, type SMTPSentMessageInfo, type SMTPTransportOptions } from "nodemailer";
 
-import { config } from "../config.ts";
-import { createLogger } from "../log.ts";
+import { config } from "../config.js";
+import { createLogger } from "../log.js";
 
 const log = createLogger("mailer");
 let _mailer: Mailer | undefined;

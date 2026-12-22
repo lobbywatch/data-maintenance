@@ -1,8 +1,8 @@
 import { css, Style } from "hono/css";
-import { Fragment } from "hono/jsx/jsx-runtime";
-import { t, type SupportedLocale } from "../../i18n.ts";
 import type { Child } from "hono/jsx";
-import { Layout } from "../../templates/layout.tsx";
+import { Fragment } from "hono/jsx/jsx-runtime";
+import { type SupportedLocale, t } from "../../i18n.js";
+import { Layout } from "../../templates/layout.js";
 
 const style = (
   <Style>

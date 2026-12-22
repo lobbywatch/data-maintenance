@@ -1,14 +1,14 @@
 import * as assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { ZodError } from "zod";
-import type { Versioned } from "./persistence.ts";
+import type { Versioned } from "./persistence.js";
 import {
   createFeedbackRequestSchema,
   dbRowToObjCodec,
   type FeedbackRequestTable,
   feedbackFormDataSchema,
   type SentFeedbackRequest,
-} from "./schema.ts";
+} from "./schema.js";
 
 describe("feedbackFormDataSchema", () => {
   const testCases = [

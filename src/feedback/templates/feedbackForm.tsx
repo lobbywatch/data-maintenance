@@ -1,11 +1,11 @@
 import { css, Style } from "hono/css";
 import { Fragment } from "hono/jsx/jsx-runtime";
-import { t } from "../../i18n.ts";
-import type { Interest, Person } from "../../lwdata/schema.ts";
-import { getSavedResponse } from "../index.ts";
-import { commonTableStyle, InterestTableCommonColumns, InterestTableCommonHeaderColumns } from "./feedbackView.tsx";
-import type { Versioned } from "../persistence.ts";
-import type { PartialFeedbackRequest, SentFeedbackRequest } from "../schema.ts";
+import { t } from "../../i18n.js";
+import type { Interest, Person } from "../../lwdata/schema.js";
+import { getSavedResponse } from "../index.js";
+import type { Versioned } from "../persistence.js";
+import type { PartialFeedbackRequest, SentFeedbackRequest } from "../schema.js";
+import { commonTableStyle, InterestTableCommonColumns, InterestTableCommonHeaderColumns } from "./feedbackView.js";
 
 const style = (
   <Style>

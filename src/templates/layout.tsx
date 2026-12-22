@@ -1,7 +1,7 @@
 import { html } from "hono/html";
 import type { JSX } from "hono/jsx/jsx-runtime";
 import type { HtmlEscapedString } from "hono/utils/html";
-import type { SupportedLocale } from "../i18n.ts";
+import type { SupportedLocale } from "../i18n.js";
 
 export function Layout({
   lang,

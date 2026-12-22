@@ -1,6 +1,6 @@
 import * as z from "zod";
-import { personSchema } from "../lwdata/schema.ts";
-import type { Versioned } from "./persistence.ts";
+import { personSchema } from "../lwdata/schema.js";
+import type { Versioned } from "./persistence.js";
 
 export const feedbackFormDataFieldNameSchema = z.templateLiteral([z.enum(["response", "comment"]), "_", z.number()]);
 

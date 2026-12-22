@@ -1,7 +1,6 @@
 {
   "compilerOptions": {
     "module": "nodenext",
-    "rewriteRelativeImportExtensions": true,
     "skipLibCheck": true,
 
     "declaration": true,

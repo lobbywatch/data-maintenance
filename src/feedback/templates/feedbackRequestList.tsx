@@ -1,7 +1,7 @@
 import { Fragment } from "hono/jsx/jsx-runtime";
-import { t } from "../../i18n.ts";
-import type { Person } from "../../lwdata/schema.ts";
-import type { FeedbackRequest } from "../schema.ts";
+import { t } from "../../i18n.js";
+import type { Person } from "../../lwdata/schema.js";
+import type { FeedbackRequest } from "../schema.js";
 
 type Props = {
   feedbackRequests: Array<{
